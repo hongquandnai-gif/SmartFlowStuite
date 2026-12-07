@@ -1,0 +1,6 @@
+{
+  "name": "MEP Water Master Pro",
+  "description": "Ứng dụng tính toán và kiểm toán thủy lực Cấp Thoát Nước công trình theo TCVN 4513:1988, TCVN 7957:2023 và TCVN 4474:1987, hỗ trợ trực quan hóa mặt cắt SVG, gợi ý cỡ ống tự động, xuất CSV chuẩn Excel và in thuyết minh PDF.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
