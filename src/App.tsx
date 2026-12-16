@@ -4,18 +4,20 @@ import {
   Check,
   CloudRain,
   Droplets,
+  FileDown,
   FileJson,
   FileSpreadsheet,
   FileText,
   Gauge,
+  Loader2,
   Menu,
   Moon,
-  Printer,
   Sun,
   Upload,
   Waves,
   X,
 } from 'lucide-react';
+import { ComprehensiveReportSheet } from './components/report/ComprehensiveReportSheet';
 import { TcvnReferenceDrawer } from './components/shared/CommonUI';
 import { Tab1WaterSupply } from './components/tabs/Tab1WaterSupply';
 import { Tab2StormDrainage } from './components/tabs/Tab2StormDrainage';
@@ -34,6 +36,7 @@ import {
   parseProjectJson,
   saveProjectToStorage,
 } from './utils/export';
+import { exportComprehensivePdf } from './utils/pdfExport';
 
 const THEME_STORAGE_KEY = 'mep_water_master_theme';
 
@@ -76,8 +79,8 @@ const NAV_ITEMS: NavItem[] = [
   },
   {
     id: 'tong-hop',
-    shortTitle: '5. Tổng hợp & In PDF',
-    fullTitle: 'Hồ sơ thuyết minh, CSV & In PDF',
+    shortTitle: '5. Tổng hợp & Xuất PDF',
+    fullTitle: 'Hồ sơ thuyết minh, PDF trực quan & CSV',
     standard: '4 Hạng mục',
     icon: FileText,
   },
@@ -88,6 +91,7 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<ActiveTabId>('cap-nuoc');
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [refDrawerOpen, setRefDrawerOpen] = useState(false);
+  const [isExportingPdf, setIsExportingPdf] = useState(false);
   const [toast, setToast] = useState<{ message: string; tone: 'info' | 'error' } | null>(null);
   const [darkMode, setDarkMode] = useState<boolean>(() => {
     try {
@@ -102,6 +106,7 @@ export default function App() {
 
   const toastTimerRef = useRef<number | null>(null);
   const sidebarFileInputRef = useRef<HTMLInputElement>(null);
+  const pdfStagingRef = useRef<HTMLDivElement>(null);
 
   // Sync dark mode class on <html>
   useEffect(() => {
@@ -133,7 +138,7 @@ export default function App() {
     }
     toastTimerRef.current = window.setTimeout(() => {
       setToast(null);
-    }, 3200);
+    }, 3400);
   };
 
   const handleCopyText = async (text: string) => {
@@ -153,6 +158,32 @@ export default function App() {
   const handleExportAllCsv = () => {
     exportAllTabsCsv(project, results);
     showToast('Đã xuất bảng tính CSV tổng hợp toàn dự án (4 hạng mục).');
+  };
+
+  const handleExportPdf = async () => {
+    if (isExportingPdf) return;
+    setIsExportingPdf(true);
+
+    // Allow React to mount the hidden off-screen light-mode staging sheet and settle SVG layout
+    await new Promise<void>((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => window.setTimeout(resolve, 120)))
+    );
+
+    try {
+      const stagingNode = pdfStagingRef.current;
+      if (!stagingNode) {
+        throw new Error('Không khởi tạo được vùng kết xuất PDF.');
+      }
+      const filename = await exportComprehensivePdf(stagingNode, project);
+      showToast(`Đã tải xuống báo cáo PDF tổng hợp (${filename}).`);
+    } catch (err) {
+      showToast(
+        err instanceof Error ? `Lỗi xuất PDF: ${err.message}` : 'Không thể tạo file PDF lúc này.',
+        'error'
+      );
+    } finally {
+      setIsExportingPdf(false);
+    }
   };
 
   const handleExportJson = () => {
@@ -216,15 +247,6 @@ export default function App() {
     showToast(
       `Đã đồng bộ N = ${Math.round(results.tab1.nTotal)} người và q_tc = ${results.tab1.qTcAvg.toFixed(1)} L/ng.ngđ.`
     );
-  };
-
-  const handleQuickPrint = () => {
-    if (activeTab !== 'tong-hop') {
-      setActiveTab('tong-hop');
-      window.setTimeout(() => window.print(), 220);
-    } else {
-      window.print();
-    }
   };
 
   const activeNav = NAV_ITEMS.find((n) => n.id === activeTab) ?? NAV_ITEMS[0];
@@ -407,19 +429,24 @@ export default function App() {
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
-              onClick={handleQuickPrint}
+              onClick={handleExportAllCsv}
               className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <Printer className="w-3.5 h-3.5" />
-              In PDF
+              <FileSpreadsheet className="w-3.5 h-3.5" />
+              Xuất CSV
             </button>
             <button
               type="button"
-              onClick={handleExportAllCsv}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-md bg-sky-600 hover:bg-sky-700 text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              disabled={isExportingPdf}
+              onClick={handleExportPdf}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-md bg-sky-600 hover:bg-sky-700 disabled:opacity-60 text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <FileSpreadsheet className="w-3.5 h-3.5" />
-              Xuất CSV Tổng hợp
+              {isExportingPdf ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <FileDown className="w-3.5 h-3.5" />
+              )}
+              {isExportingPdf ? 'Đang xuất PDF...' : 'Xuất PDF Tổng hợp'}
             </button>
           </div>
         </header>
@@ -487,7 +514,9 @@ export default function App() {
             <Tab5SummaryPrint
               project={project}
               results={results}
+              isExportingPdf={isExportingPdf}
               onMetadataChange={(metadata) => setProject((prev) => ({ ...prev, metadata }))}
+              onExportPdf={handleExportPdf}
               onExportAllCsv={handleExportAllCsv}
               onExportSingleCsv={handleExportSingleCsv}
               onExportJson={handleExportJson}
@@ -497,6 +526,23 @@ export default function App() {
           )}
         </main>
       </div>
+
+      {/* OFF-SCREEN LIGHT-MODE A4 STAGING SHEET FOR DIRECT PDF EXPORT */}
+      {isExportingPdf && (
+        <div
+          aria-hidden="true"
+          className="no-print fixed top-0 left-[-10000px] w-[900px] bg-white text-slate-900 p-4 pointer-events-none"
+        >
+          <div ref={pdfStagingRef}>
+            <ComprehensiveReportSheet
+              project={project}
+              results={results}
+              idPrefix="pdf-export"
+              forceLight
+            />
+          </div>
+        </div>
+      )}
 
       {/* TCVN QUICK REFERENCE DRAWER */}
       <TcvnReferenceDrawer open={refDrawerOpen} onClose={() => setRefDrawerOpen(false)} />
