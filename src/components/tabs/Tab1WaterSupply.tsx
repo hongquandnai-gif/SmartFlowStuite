@@ -1,7 +1,12 @@
 import React from 'react';
-import { AlertCircle } from 'lucide-react';
+import { AlertCircle, RotateCcw } from 'lucide-react';
 import { BUILDING_PRESETS } from '../../data/standards';
 import { Tab1Input, Tab1Result } from '../../types/mep';
+import {
+  clearRememberedTab1BuildingValues,
+  getRememberedTab1BuildingValues,
+  rememberTab1BuildingValues,
+} from '../../utils/memory';
 import { PumpSystemDiagram } from '../diagrams/HydraulicDiagrams';
 import {
   AdvisorBanner,
@@ -36,15 +41,64 @@ export const Tab1WaterSupply: React.FC<Tab1Props> = ({
   const [r1, r2, r3] = preset.roles;
 
   const update = <K extends keyof Tab1Input>(key: K, value: Tab1Input[K]) => {
-    onChange({ ...input, [key]: value });
+    const next = { ...input, [key]: value };
+    onChange(next);
+    if (key === 'n1' || key === 'q1' || key === 'n2' || key === 'q2' || key === 'n3' || key === 'q3') {
+      rememberTab1BuildingValues(next.buildingType, {
+        n1: next.n1,
+        q1: next.q1,
+        n2: next.n2,
+        q2: next.q2,
+        n3: next.n3,
+        q3: next.q3,
+      });
+    }
   };
 
   const handleBuildingChange = (buildingId: string) => {
+    if (buildingId === input.buildingType) return;
     const found = BUILDING_PRESETS.find((b) => b.id === buildingId);
     if (!found) return;
+
+    // Save current building's last entered inputs before switching
+    rememberTab1BuildingValues(input.buildingType, {
+      n1: input.n1,
+      q1: input.q1,
+      n2: input.n2,
+      q2: input.q2,
+      n3: input.n3,
+      q3: input.q3,
+    });
+
+    const remembered = getRememberedTab1BuildingValues(found.id);
+    if (remembered) {
+      onChange({
+        ...input,
+        buildingType: found.id,
+        ...remembered,
+      });
+      onNotify(`Đã khôi phục số liệu nhập gần nhất cho ${found.shortName}`);
+    } else {
+      onChange({
+        ...input,
+        buildingType: found.id,
+        n1: found.roles[0].defaultCount,
+        q1: found.roles[0].defaultNorm,
+        n2: found.roles[1].defaultCount,
+        q2: found.roles[1].defaultNorm,
+        n3: found.roles[2].defaultCount,
+        q3: found.roles[2].defaultNorm,
+      });
+      onNotify(`Đã nạp định mức chuẩn TCVN 4513 cho ${found.shortName}`);
+    }
+  };
+
+  const handleRestorePresetDefaults = () => {
+    const found = BUILDING_PRESETS.find((b) => b.id === input.buildingType);
+    if (!found) return;
+    clearRememberedTab1BuildingValues(found.id);
     onChange({
       ...input,
-      buildingType: found.id,
       n1: found.roles[0].defaultCount,
       q1: found.roles[0].defaultNorm,
       n2: found.roles[1].defaultCount,
@@ -52,7 +106,7 @@ export const Tab1WaterSupply: React.FC<Tab1Props> = ({
       n3: found.roles[2].defaultCount,
       q3: found.roles[2].defaultNorm,
     });
-    onNotify(`Đã nạp định mức chuẩn TCVN 4513 cho ${found.shortName}`);
+    onNotify(`Đã nạp lại định mức gốc TCVN 4513 cho ${found.shortName}`);
   };
 
   const tableRows: ReportTableRow[] = result.valid
@@ -157,9 +211,20 @@ export const Tab1WaterSupply: React.FC<Tab1Props> = ({
           </h2>
 
           <div className="mb-3">
-            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
-              Loại hình công trình (Bảng 1 &amp; 2)
-            </label>
+            <div className="flex items-center justify-between gap-2 mb-1.5">
+              <label className="block text-xs font-medium text-slate-600 dark:text-slate-400">
+                Loại hình công trình (Bảng 1 &amp; 2)
+              </label>
+              <button
+                type="button"
+                onClick={handleRestorePresetDefaults}
+                className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 hover:text-sky-600 dark:text-slate-400 dark:hover:text-sky-400 transition-colors cursor-pointer"
+                title="Đặt lại số lượng & tiêu chuẩn của loại công trình này về chuẩn TCVN"
+              >
+                <RotateCcw className="w-3 h-3" />
+                Nạp chuẩn TCVN
+              </button>
+            </div>
             <select
               value={input.buildingType}
               onChange={(e) => handleBuildingChange(e.target.value)}
