@@ -2,13 +2,6 @@ import React, { useMemo, useState } from 'react';
 import { AlertCircle, Search } from 'lucide-react';
 import { METEOROLOGICAL_STATIONS, STANDARD_BTCT_PIPES_MM } from '../../data/standards';
 import { StormSectionType, Tab2Input, Tab2Result } from '../../types/mep';
-import {
-  getRememberedTab2SectionValues,
-  loadUiMemory,
-  RegionFilter,
-  rememberTab2SectionValues,
-  saveUiMemory,
-} from '../../utils/memory';
 import { StormSectionDiagram } from '../diagrams/HydraulicDiagrams';
 import {
   AdvisorBanner,
@@ -45,18 +38,8 @@ export const Tab2StormDrainage: React.FC<Tab2Props> = ({
   onDownloadCsv,
   onNotify,
 }) => {
-  const [stationSearch, setStationSearch] = useState(() => loadUiMemory().stationSearch);
-  const [regionFilter, setRegionFilter] = useState<RegionFilter>(() => loadUiMemory().regionFilter);
-
-  const handleStationSearchChange = (value: string) => {
-    setStationSearch(value);
-    saveUiMemory({ stationSearch: value });
-  };
-
-  const handleRegionFilterChange = (region: RegionFilter) => {
-    setRegionFilter(region);
-    saveUiMemory({ regionFilter: region });
-  };
+  const [stationSearch, setStationSearch] = useState('');
+  const [regionFilter, setRegionFilter] = useState<'ALL' | 'Nam' | 'Trung' | 'Bắc' | 'Tây Nguyên'>('ALL');
 
   const filteredStations = useMemo(() => {
     const q = normalizeVietnamese(stationSearch.trim());
@@ -68,15 +51,7 @@ export const Tab2StormDrainage: React.FC<Tab2Props> = ({
   }, [stationSearch, regionFilter]);
 
   const update = <K extends keyof Tab2Input>(key: K, value: Tab2Input[K]) => {
-    const next = { ...input, [key]: value };
-    onChange(next);
-    if (key === 'p1' || key === 'p2' || key === 'nRough') {
-      rememberTab2SectionValues(next.sectionType, {
-        p1: next.p1,
-        p2: next.p2,
-        nRough: next.nRough,
-      });
-    }
+    onChange({ ...input, [key]: value });
   };
 
   const handleStationSelect = (stationName: string) => {
@@ -95,22 +70,7 @@ export const Tab2StormDrainage: React.FC<Tab2Props> = ({
 
   const handleSectionTypeChange = (nextType: StormSectionType) => {
     if (nextType === input.sectionType) return;
-
-    // Remember current section dimensions before switching
-    rememberTab2SectionValues(input.sectionType, {
-      p1: input.p1,
-      p2: input.p2,
-      nRough: input.nRough,
-    });
-
-    const remembered = getRememberedTab2SectionValues(nextType);
-    if (remembered) {
-      onChange({
-        ...input,
-        sectionType: nextType,
-        ...remembered,
-      });
-    } else if (nextType === 'circular') {
+    if (nextType === 'circular') {
       onChange({
         ...input,
         sectionType: 'circular',
@@ -211,7 +171,7 @@ export const Tab2StormDrainage: React.FC<Tab2Props> = ({
               <input
                 type="text"
                 value={stationSearch}
-                onChange={(e) => handleStationSearchChange(e.target.value)}
+                onChange={(e) => setStationSearch(e.target.value)}
                 placeholder="Tìm nhanh tỉnh / trạm khí tượng..."
                 className="w-full pl-8 pr-3 py-1.5 text-xs rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500"
               />
@@ -223,7 +183,7 @@ export const Tab2StormDrainage: React.FC<Tab2Props> = ({
                 <button
                   key={region}
                   type="button"
-                  onClick={() => handleRegionFilterChange(region)}
+                  onClick={() => setRegionFilter(region)}
                   className={`flex-1 py-1 text-[11px] font-medium rounded transition-colors whitespace-nowrap cursor-pointer ${
                     regionFilter === region
                       ? 'bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 shadow-xs'
@@ -411,17 +371,11 @@ export const Tab2StormDrainage: React.FC<Tab2Props> = ({
             description={result.suggestion.summary}
             actionLabel="Áp dụng đề xuất"
             onApply={() => {
-              const next = {
+              onChange({
                 ...input,
                 p1: result.suggestion!.p1,
                 p2: result.suggestion!.p2,
                 iPercent: result.suggestion!.iPercent,
-              };
-              onChange(next);
-              rememberTab2SectionValues(next.sectionType, {
-                p1: next.p1,
-                p2: next.p2,
-                nRough: next.nRough,
               });
               onNotify('Đã áp dụng tiết diện và độ dốc đạt chuẩn TCVN 7957:2023');
             }}

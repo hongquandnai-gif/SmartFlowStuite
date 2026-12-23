@@ -2,7 +2,6 @@ import React from 'react';
 import { AlertCircle, Link2, Minus, Plus, RefreshCw } from 'lucide-react';
 import { SANITARY_FIXTURES } from '../../data/standards';
 import { FixtureBuildingCategory, SyncSettings, Tab4Input, Tab4Result } from '../../types/mep';
-import { getRememberedTab4CategoryValues, rememberTab4CategoryValues } from '../../utils/memory';
 import { SepticTankDiagram } from '../diagrams/HydraulicDiagrams';
 import { KpiStrip, NumberInputRow, ReportTableRow, ReportViewer } from '../shared/CommonUI';
 
@@ -34,14 +33,7 @@ export const Tab4FixturesSeptic: React.FC<Tab4Props> = ({
   onDownloadCsv,
 }) => {
   const update = <K extends keyof Tab4Input>(key: K, value: Tab4Input[K]) => {
-    const next = { ...input, [key]: value };
-    onChange(next);
-    if (key === 'alpha' || key === 'K') {
-      rememberTab4CategoryValues(next.buildingCategory, {
-        alpha: next.alpha,
-        K: next.K,
-      });
-    }
+    onChange({ ...input, [key]: value });
   };
 
   const updateFixture = (id: string, qty: number) => {
@@ -53,15 +45,7 @@ export const Tab4FixturesSeptic: React.FC<Tab4Props> = ({
   };
 
   const handleCategoryChange = (cat: FixtureBuildingCategory) => {
-    if (cat === input.buildingCategory) return;
-    rememberTab4CategoryValues(input.buildingCategory, {
-      alpha: input.alpha,
-      K: input.K,
-    });
-    const remembered = getRememberedTab4CategoryValues(cat);
-    if (remembered) {
-      onChange({ ...input, buildingCategory: cat, ...remembered });
-    } else if (cat === '6.7b') {
+    if (cat === '6.7b') {
       onChange({ ...input, buildingCategory: '6.7b', alpha: 2.2, K: 0.002 });
     } else {
       onChange({ ...input, buildingCategory: '6.7a', alpha: 1.5, K: 0.0015 });

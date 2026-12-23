@@ -36,24 +36,6 @@ import {
   parseProjectJson,
   saveProjectToStorage,
 } from './utils/export';
-import {
-  buildProjectSummaryLine,
-  clearHistorySnapshots,
-  clearUndoSnapshot,
-  deleteHistorySnapshot,
-  getLastSavedTimestamp,
-  loadHistorySnapshots,
-  loadUiMemory,
-  loadUndoSnapshot,
-  loadVariantMemory,
-  ProjectSnapshot,
-  pushHistorySnapshot,
-  RecentMetadataLists,
-  rememberMetadataFields,
-  saveUiMemory,
-  saveUndoSnapshot,
-  setLastSavedTimestamp,
-} from './utils/memory';
 import { exportComprehensivePdf } from './utils/pdfExport';
 
 const THEME_STORAGE_KEY = 'mep_water_master_theme';
@@ -104,30 +86,13 @@ const NAV_ITEMS: NavItem[] = [
   },
 ];
 
-interface ToastState {
-  message: string;
-  tone: 'info' | 'error';
-  action?: {
-    label: string;
-    onClick: () => void;
-  };
-}
-
 export default function App() {
   const [project, setProject] = useState<ProjectState>(() => loadProjectFromStorage());
-  const [activeTab, setActiveTab] = useState<ActiveTabId>(() => loadUiMemory().activeTab);
+  const [activeTab, setActiveTab] = useState<ActiveTabId>('cap-nuoc');
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [refDrawerOpen, setRefDrawerOpen] = useState(false);
   const [isExportingPdf, setIsExportingPdf] = useState(false);
-  const [toast, setToast] = useState<ToastState | null>(null);
-  const [lastSavedAt, setLastSavedAt] = useState<number | null>(() => getLastSavedTimestamp());
-  const [undoSnapshot, setUndoSnapshot] = useState<ProjectSnapshot | null>(() => loadUndoSnapshot());
-  const [historySnapshots, setHistorySnapshots] = useState<ProjectSnapshot[]>(() =>
-    loadHistorySnapshots()
-  );
-  const [recentMeta, setRecentMeta] = useState<RecentMetadataLists>(
-    () => loadVariantMemory().recentMeta
-  );
+  const [toast, setToast] = useState<{ message: string; tone: 'info' | 'error' } | null>(null);
   const [darkMode, setDarkMode] = useState<boolean>(() => {
     try {
       const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
@@ -142,10 +107,6 @@ export default function App() {
   const toastTimerRef = useRef<number | null>(null);
   const sidebarFileInputRef = useRef<HTMLInputElement>(null);
   const pdfStagingRef = useRef<HTMLDivElement>(null);
-  const latestProjectRef = useRef<ProjectState>(project);
-  const hasEditedRef = useRef(false);
-
-  latestProjectRef.current = project;
 
   // Sync dark mode class on <html>
   useEffect(() => {
@@ -162,75 +123,22 @@ export default function App() {
     }
   }, [darkMode]);
 
-  // Persist active tab across reloads
+  // Auto-save project state to localStorage
   useEffect(() => {
-    saveUiMemory({ activeTab });
-  }, [activeTab]);
+    saveProjectToStorage(project);
+  }, [project]);
 
   // Deterministic live calculation across all 4 modules
   const results = useMemo(() => calculateAllModules(project), [project]);
 
-  const commitProjectUpdate = (
-    updater: ProjectState | ((prev: ProjectState) => ProjectState)
-  ) => {
-    hasEditedRef.current = true;
-    const now = Date.now();
-    setProject((prev) => {
-      const next = typeof updater === 'function' ? updater(prev) : updater;
-      saveProjectToStorage(next);
-      setLastSavedTimestamp(now);
-      latestProjectRef.current = next;
-      return next;
-    });
-    setLastSavedAt(now);
-  };
-
-  // Flush latest project state & record auto-snapshot when leaving/closing page
-  useEffect(() => {
-    const flushNow = () => {
-      const current = latestProjectRef.current;
-      saveProjectToStorage(current);
-      const now = Date.now();
-      setLastSavedTimestamp(now);
-      if (hasEditedRef.current) {
-        rememberMetadataFields(current.metadata);
-        pushHistorySnapshot(current, 'auto', buildProjectSummaryLine(current));
-        hasEditedRef.current = false;
-      }
-    };
-
-    const handleVisibilityChange = () => {
-      if (document.visibilityState === 'hidden') {
-        flushNow();
-      }
-    };
-
-    window.addEventListener('beforeunload', flushNow);
-    window.addEventListener('pagehide', flushNow);
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-
-    return () => {
-      window.removeEventListener('beforeunload', flushNow);
-      window.removeEventListener('pagehide', flushNow);
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
-    };
-  }, []);
-
-  const showToast = (
-    message: string,
-    tone: 'info' | 'error' = 'info',
-    action?: ToastState['action']
-  ) => {
-    setToast({ message, tone, action });
+  const showToast = (message: string, tone: 'info' | 'error' = 'info') => {
+    setToast({ message, tone });
     if (toastTimerRef.current) {
       window.clearTimeout(toastTimerRef.current);
     }
-    toastTimerRef.current = window.setTimeout(
-      () => {
-        setToast(null);
-      },
-      action ? 6000 : 3400
-    );
+    toastTimerRef.current = window.setTimeout(() => {
+      setToast(null);
+    }, 3400);
   };
 
   const handleCopyText = async (text: string) => {
@@ -280,33 +188,14 @@ export default function App() {
 
   const handleExportJson = () => {
     exportProjectJson(project);
-    const updatedMeta = rememberMetadataFields(project.metadata);
-    setRecentMeta(updatedMeta);
     showToast('Đã lưu toàn bộ thông số dự án ra file .JSON.');
-  };
-
-  const handleRestoreUndo = () => {
-    const backup = loadUndoSnapshot();
-    if (!backup) return;
-    commitProjectUpdate(backup.project);
-    clearUndoSnapshot();
-    setUndoSnapshot(null);
-    showToast(`Đã khôi phục dữ liệu vừa nhập trước đó ("${backup.label}").`);
   };
 
   const handleImportJson = (raw: string) => {
     try {
       const next = parseProjectJson(raw);
-      const summary = buildProjectSummaryLine(project);
-      const backup = saveUndoSnapshot(project, 'before_import', summary);
-      setUndoSnapshot(backup);
-      setHistorySnapshots(pushHistorySnapshot(project, 'before_import', summary));
-      commitProjectUpdate(next);
-      setRecentMeta(rememberMetadataFields(next.metadata));
-      showToast(`Đã nạp thành công dự án "${next.metadata.projectName}".`, 'info', {
-        label: 'Hoàn tác',
-        onClick: handleRestoreUndo,
-      });
+      setProject(next);
+      showToast(`Đã nạp thành công dự án "${next.metadata.projectName}".`);
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'File JSON không hợp lệ.', 'error');
     }
@@ -326,47 +215,12 @@ export default function App() {
   };
 
   const handleResetDefault = () => {
-    const summary = buildProjectSummaryLine(project);
-    const backup = saveUndoSnapshot(project, 'before_reset', summary);
-    setUndoSnapshot(backup);
-    setHistorySnapshots(pushHistorySnapshot(project, 'before_reset', summary));
-    commitProjectUpdate(createDefaultProjectState());
-    showToast('Đã khôi phục bộ thông số mẫu ban đầu.', 'info', {
-      label: 'Hoàn tác dữ liệu cũ',
-      onClick: handleRestoreUndo,
-    });
-  };
-
-  const handleSaveHistorySnapshot = () => {
-    const summary = buildProjectSummaryLine(project);
-    const nextList = pushHistorySnapshot(project, 'manual', summary);
-    setHistorySnapshots(nextList);
-    setRecentMeta(rememberMetadataFields(project.metadata));
-    showToast('Đã lưu mốc dữ liệu hiện tại vào danh sách nhớ nhanh.');
-  };
-
-  const handleRestoreHistorySnapshot = (snapshot: ProjectSnapshot) => {
-    const summary = buildProjectSummaryLine(project);
-    const backup = saveUndoSnapshot(project, 'before_import', summary);
-    setUndoSnapshot(backup);
-    commitProjectUpdate(snapshot.project);
-    showToast(`Đã khôi phục bộ số liệu "${snapshot.label}".`, 'info', {
-      label: 'Hoàn tác',
-      onClick: handleRestoreUndo,
-    });
-  };
-
-  const handleDeleteHistorySnapshot = (id: string) => {
-    setHistorySnapshots(deleteHistorySnapshot(id));
-  };
-
-  const handleClearHistory = () => {
-    setHistorySnapshots(clearHistorySnapshots());
-    showToast('Đã xóa danh sách lịch sử các phiên đã lưu.');
+    setProject(createDefaultProjectState());
+    showToast('Đã khôi phục bộ thông số mẫu tiêu chuẩn ban đầu.');
   };
 
   const handleManualSyncTab3 = () => {
-    commitProjectUpdate((prev) => ({
+    setProject((prev) => ({
       ...prev,
       sync: { ...prev.sync, autoSyncTab1ToTab3: true, autoSyncTab4ToTab3: true },
       tab3: {
@@ -381,7 +235,7 @@ export default function App() {
   };
 
   const handleManualSyncTab4 = () => {
-    commitProjectUpdate((prev) => ({
+    setProject((prev) => ({
       ...prev,
       sync: { ...prev.sync, autoSyncTab1ToTab4: true },
       tab4: {
@@ -603,7 +457,7 @@ export default function App() {
             <Tab1WaterSupply
               input={project.tab1}
               result={results.tab1}
-              onChange={(tab1) => commitProjectUpdate((prev) => ({ ...prev, tab1 }))}
+              onChange={(tab1) => setProject((prev) => ({ ...prev, tab1 }))}
               onCopy={handleCopyText}
               onDownloadTxt={() => downloadTextReport('Tab1_CapNuoc', project, results.tab1.reportText)}
               onDownloadCsv={() => handleExportSingleCsv(1)}
@@ -615,7 +469,7 @@ export default function App() {
             <Tab2StormDrainage
               input={project.tab2}
               result={results.tab2}
-              onChange={(tab2) => commitProjectUpdate((prev) => ({ ...prev, tab2 }))}
+              onChange={(tab2) => setProject((prev) => ({ ...prev, tab2 }))}
               onCopy={handleCopyText}
               onDownloadTxt={() => downloadTextReport('Tab2_ThoatMua', project, results.tab2.reportText)}
               onDownloadCsv={() => handleExportSingleCsv(2)}
@@ -630,8 +484,8 @@ export default function App() {
               sync={project.sync}
               tab1QSh={results.tab1.qShNgd}
               tab4QDl={results.tab4.qLs}
-              onChange={(tab3) => commitProjectUpdate((prev) => ({ ...prev, tab3 }))}
-              onSyncChange={(sync) => commitProjectUpdate((prev) => ({ ...prev, sync }))}
+              onChange={(tab3) => setProject((prev) => ({ ...prev, tab3 }))}
+              onSyncChange={(sync) => setProject((prev) => ({ ...prev, sync }))}
               onManualSync={handleManualSyncTab3}
               onCopy={handleCopyText}
               onDownloadTxt={() => downloadTextReport('Tab3_ThoatThai', project, results.tab3.reportText)}
@@ -647,8 +501,8 @@ export default function App() {
               sync={project.sync}
               tab1NTotal={results.tab1.nTotal}
               tab1QTcAvg={results.tab1.qTcAvg}
-              onChange={(tab4) => commitProjectUpdate((prev) => ({ ...prev, tab4 }))}
-              onSyncChange={(sync) => commitProjectUpdate((prev) => ({ ...prev, sync }))}
+              onChange={(tab4) => setProject((prev) => ({ ...prev, tab4 }))}
+              onSyncChange={(sync) => setProject((prev) => ({ ...prev, sync }))}
               onManualSync={handleManualSyncTab4}
               onCopy={handleCopyText}
               onDownloadTxt={() => downloadTextReport('Tab4_DuongLuong_BeTuHoai', project, results.tab4.reportText)}
@@ -661,25 +515,13 @@ export default function App() {
               project={project}
               results={results}
               isExportingPdf={isExportingPdf}
-              lastSavedAt={lastSavedAt}
-              undoSnapshot={undoSnapshot}
-              historySnapshots={historySnapshots}
-              recentMeta={recentMeta}
-              onMetadataChange={(metadata) => {
-                commitProjectUpdate((prev) => ({ ...prev, metadata }));
-                setRecentMeta(rememberMetadataFields(metadata));
-              }}
+              onMetadataChange={(metadata) => setProject((prev) => ({ ...prev, metadata }))}
               onExportPdf={handleExportPdf}
               onExportAllCsv={handleExportAllCsv}
               onExportSingleCsv={handleExportSingleCsv}
               onExportJson={handleExportJson}
               onImportJson={handleImportJson}
               onResetDefault={handleResetDefault}
-              onSaveHistorySnapshot={handleSaveHistorySnapshot}
-              onRestoreHistorySnapshot={handleRestoreHistorySnapshot}
-              onDeleteHistorySnapshot={handleDeleteHistorySnapshot}
-              onClearHistory={handleClearHistory}
-              onRestoreUndo={handleRestoreUndo}
             />
           )}
         </main>
@@ -710,7 +552,7 @@ export default function App() {
         <div
           role="status"
           aria-live="polite"
-          className={`no-print fixed bottom-5 right-5 z-50 max-w-md px-4 py-2.5 rounded-lg border text-xs font-medium flex items-center gap-2.5 shadow-lg transition-all ${
+          className={`no-print fixed bottom-5 right-5 z-50 max-w-sm px-4 py-2.5 rounded-lg border text-xs font-medium flex items-center gap-2 shadow-lg transition-all ${
             toast.tone === 'error'
               ? 'bg-rose-600 text-white border-rose-700'
               : 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 border-slate-800 dark:border-slate-200'
@@ -718,18 +560,8 @@ export default function App() {
         >
           <Check className="w-3.5 h-3.5 shrink-0" />
           <span>{toast.message}</span>
-          {toast.action && (
-            <button
-              type="button"
-              onClick={toast.action.onClick}
-              className="ml-1 px-2 py-0.5 rounded bg-sky-500 hover:bg-sky-600 text-white font-semibold whitespace-nowrap cursor-pointer"
-            >
-              {toast.action.label}
-            </button>
-          )}
         </div>
       )}
     </div>
   );
 }
-

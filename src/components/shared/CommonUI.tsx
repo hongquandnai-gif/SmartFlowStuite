@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
   AlertTriangle,
   BookOpen,
@@ -16,7 +16,6 @@ import {
   TCVN_RUNOFF_COEFFICIENTS,
 } from '../../data/standards';
 import { AuditCondition } from '../../types/mep';
-import { loadUiMemory, saveUiMemory } from '../../utils/memory';
 
 /* ============================================================================
    NUMERIC INPUT ROW — CLEAN, TABULAR-NUMS, INLINE UNIT ALIGNMENT
@@ -32,39 +31,6 @@ export const NumberInputRow: React.FC<{
   hint?: string;
   onChange: (value: number) => void;
 }> = ({ label, value, unit, step = 'any', min, max, disabled = false, hint, onChange }) => {
-  const [isFocused, setIsFocused] = useState(false);
-  const [draft, setDraft] = useState<string>(() => (Number.isNaN(value) ? '' : String(value)));
-
-  useEffect(() => {
-    if (!isFocused) {
-      setDraft(Number.isNaN(value) ? '' : String(value));
-    }
-  }, [value, isFocused]);
-
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const raw = e.target.value;
-    setDraft(raw);
-    if (raw === '' || raw === '-' || raw === '.' || raw === '-.') {
-      return;
-    }
-    const parsed = parseFloat(raw);
-    if (Number.isFinite(parsed)) {
-      onChange(parsed);
-    }
-  };
-
-  const handleBlur = () => {
-    setIsFocused(false);
-    const parsed = parseFloat(draft);
-    if (draft.trim() === '' || !Number.isFinite(parsed)) {
-      const fallback = min !== undefined && min > 0 ? min : 0;
-      onChange(fallback);
-      setDraft(String(fallback));
-    } else {
-      setDraft(String(parsed));
-    }
-  };
-
   return (
     <div className="flex items-center justify-between gap-3 py-1.5">
       <div className="min-w-0 flex-1">
@@ -80,13 +46,11 @@ export const NumberInputRow: React.FC<{
           min={min}
           max={max}
           disabled={disabled}
-          value={isFocused ? draft : Number.isNaN(value) ? '' : value}
-          onFocus={() => {
-            setIsFocused(true);
-            setDraft(Number.isNaN(value) ? '' : String(value));
+          value={Number.isNaN(value) ? '' : value}
+          onChange={(e) => {
+            const parsed = e.target.value === '' ? 0 : parseFloat(e.target.value);
+            onChange(Number.isNaN(parsed) ? 0 : parsed);
           }}
-          onBlur={handleBlur}
-          onChange={handleInputChange}
           className={`w-24 px-2.5 py-1.5 text-right font-mono text-[13px] tabular-nums rounded-md border transition-colors focus:outline-none focus:ring-2 focus:ring-sky-500/30 ${
             disabled
               ? 'bg-slate-100 dark:bg-slate-800/60 border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 cursor-not-allowed'
@@ -249,12 +213,7 @@ export const ReportViewer: React.FC<{
   onDownloadTxt: () => void;
   onDownloadCsv: () => void;
 }> = ({ tableRows, rawText, onCopy, onDownloadTxt, onDownloadCsv }) => {
-  const [mode, setMode] = useState<'table' | 'text'>(() => loadUiMemory().reportViewMode);
-
-  const handleModeChange = (nextMode: 'table' | 'text') => {
-    setMode(nextMode);
-    saveUiMemory({ reportViewMode: nextMode });
-  };
+  const [mode, setMode] = useState<'table' | 'text'>('table');
 
   return (
     <div className="border border-slate-200 dark:border-slate-800 rounded-lg bg-white dark:bg-slate-900 overflow-hidden">
@@ -263,7 +222,7 @@ export const ReportViewer: React.FC<{
         <div className="inline-flex items-center p-0.5 rounded-md bg-slate-100 dark:bg-slate-800">
           <button
             type="button"
-            onClick={() => handleModeChange('table')}
+            onClick={() => setMode('table')}
             className={`px-3 py-1 text-xs font-medium rounded transition-colors whitespace-nowrap cursor-pointer ${
               mode === 'table'
                 ? 'bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 shadow-xs'
@@ -274,7 +233,7 @@ export const ReportViewer: React.FC<{
           </button>
           <button
             type="button"
-            onClick={() => handleModeChange('text')}
+            onClick={() => setMode('text')}
             className={`px-3 py-1 text-xs font-medium rounded transition-colors whitespace-nowrap cursor-pointer ${
               mode === 'text'
                 ? 'bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 shadow-xs'
