@@ -61,13 +61,13 @@ export const PumpSystemDiagram: React.FC<{
           role="img"
           aria-label="Sơ đồ nguyên lý bể chứa và trạm bơm đẩy mái"
         >
-          <defs>
+      <defs>
             <pattern id={hatchId} width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-              <line x1="0" y1="0" x2="0" y2="8" stroke="#f59e0b" strokeOpacity="0.45" strokeWidth="2" />
+              <line x1="0" y1="0" x2="0" y2="8" stroke="#d97706" strokeOpacity="0.45" strokeWidth="2" />
             </pattern>
             <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.82" />
-              <stop offset="100%" stopColor="#0284c7" stopOpacity="0.92" />
+              <stop offset="0%" stopColor="#3b82f6" stopOpacity="0.82" />
+              <stop offset="100%" stopColor="#1152b8" stopOpacity="0.94" />
             </linearGradient>
           </defs>
 
@@ -98,25 +98,25 @@ export const PumpSystemDiagram: React.FC<{
               y="0"
               width="162"
               height="86"
-              rx="3"
+              rx="2"
               fill={c ? c.tankBg : undefined}
               stroke={c ? c.tankStroke : undefined}
-              className={c ? undefined : 'fill-slate-100 dark:fill-slate-800/80 stroke-slate-500 dark:stroke-slate-400'}
-              strokeWidth="2"
+              className={c ? undefined : 'fill-white dark:fill-slate-900 stroke-slate-500 dark:stroke-slate-400'}
+              strokeWidth="1.8"
             />
             {/* W_dh (top water zone) */}
             <rect x="3" y={83 - ccH - dhH} width="156" height={dhH} fill={`url(#${gradId})`} />
             {/* W_cc (bottom reserve zone) */}
-            <rect x="3" y={83 - ccH} width="156" height={ccH} fill="#fef3c7" fillOpacity="0.9" />
+            <rect x="3" y={83 - ccH} width="156" height={ccH} fill="#fef3c7" fillOpacity="0.92" />
             <rect x="3" y={83 - ccH} width="156" height={ccH} fill={`url(#${hatchId})`} />
-            <line x1="3" y1={83 - ccH} x2="159" y2={83 - ccH} stroke="#d97706" strokeWidth="1.2" strokeDasharray="3 2" />
+            <line x1="3" y1={83 - ccH} x2="159" y2={83 - ccH} stroke="#b45309" strokeWidth="1.2" strokeDasharray="3 2" />
 
             <text
               x="81"
               y="-9"
               textAnchor="middle"
               fill={c ? c.text : undefined}
-              className={c ? 'text-[11px] font-semibold' : 'fill-slate-700 dark:fill-slate-200 text-[11px] font-semibold'}
+              className={c ? 'text-[11px] font-semibold' : 'fill-slate-800 dark:fill-slate-200 text-[11px] font-semibold'}
             >
               Bể ngầm: W ≥ {result.wBeNgamChon} m³
             </text>
@@ -144,8 +144,8 @@ export const PumpSystemDiagram: React.FC<{
           <path
             d="M 192 172 L 254 172"
             stroke={c ? c.pipe : undefined}
-            className={c ? undefined : 'stroke-sky-600 dark:stroke-sky-400'}
-            strokeWidth="4"
+            className={c ? undefined : 'stroke-[#1152b8] dark:stroke-[#4c96ff]'}
+            strokeWidth="3.5"
             fill="none"
           />
           <g transform="translate(278, 172)">
@@ -155,20 +155,20 @@ export const PumpSystemDiagram: React.FC<{
               r="20"
               fill={c ? c.pumpFill : undefined}
               stroke={c ? c.pipe : undefined}
-              className={c ? undefined : 'fill-white dark:fill-slate-900 stroke-sky-600 dark:stroke-sky-400'}
-              strokeWidth="2.5"
+              className={c ? undefined : 'fill-white dark:fill-slate-900 stroke-[#1152b8] dark:stroke-[#4c96ff]'}
+              strokeWidth="2.2"
             />
             <polygon
               points="-7,-8 10,0 -7,8"
               fill={c ? c.pipe : undefined}
-              className={c ? undefined : 'fill-sky-600 dark:fill-sky-400'}
+              className={c ? undefined : 'fill-[#1152b8] dark:fill-[#4c96ff]'}
             />
             <text
               x="0"
               y="36"
               textAnchor="middle"
               fill={c ? c.text : undefined}
-              className={c ? 'text-[10.5px] font-mono font-semibold' : 'fill-slate-700 dark:fill-slate-200 text-[10.5px] font-mono font-semibold'}
+              className={c ? 'text-[10.5px] font-mono font-semibold' : 'fill-slate-800 dark:fill-slate-200 text-[10.5px] font-mono font-semibold'}
             >
               Bơm (1CT+1DP)
             </text>
@@ -177,7 +177,7 @@ export const PumpSystemDiagram: React.FC<{
               y="51"
               textAnchor="middle"
               fill={c ? c.accent : undefined}
-              className={c ? 'text-[10px] font-mono font-semibold' : 'fill-sky-700 dark:fill-sky-300 text-[10px] font-mono font-semibold'}
+              className={c ? 'text-[10px] font-mono font-semibold' : 'fill-[#1152b8] dark:fill-[#4c96ff] text-[10px] font-mono font-semibold'}
             >
               Q≥{result.qBomChon}m³/h · H≥{result.hBomChon}m
             </text>
@@ -187,8 +187,8 @@ export const PumpSystemDiagram: React.FC<{
           <path
             d="M 298 172 L 368 172 L 368 48 L 456 48"
             stroke={c ? c.pipe : undefined}
-            className={c ? undefined : 'stroke-sky-600 dark:stroke-sky-400'}
-            strokeWidth="4"
+            className={c ? undefined : 'stroke-[#1152b8] dark:stroke-[#4c96ff]'}
+            strokeWidth="3.5"
             strokeLinejoin="round"
             fill="none"
           />
@@ -198,7 +198,7 @@ export const PumpSystemDiagram: React.FC<{
               x="0"
               y="0"
               fill={c ? c.text : undefined}
-              className={c ? 'text-[10.5px] font-mono font-semibold' : 'fill-slate-700 dark:fill-slate-200 text-[10.5px] font-mono font-semibold'}
+              className={c ? 'text-[10.5px] font-mono font-semibold' : 'fill-slate-800 dark:fill-slate-200 text-[10.5px] font-mono font-semibold'}
             >
               Ống đẩy DN{Math.round(input.dOng)}
             </text>
@@ -218,7 +218,7 @@ export const PumpSystemDiagram: React.FC<{
                 c
                   ? 'text-[10px] font-mono font-semibold'
                   : `text-[10px] font-mono font-semibold ${
-                      vOptimal ? 'fill-emerald-600 dark:fill-emerald-400' : 'fill-amber-600 dark:fill-amber-400'
+                      vOptimal ? 'fill-[#0c7a52] dark:fill-emerald-400' : 'fill-amber-700 dark:fill-amber-400'
                     }`
               }
             >
@@ -233,11 +233,11 @@ export const PumpSystemDiagram: React.FC<{
               y="0"
               width="126"
               height="66"
-              rx="3"
+              rx="2"
               fill={c ? c.tankBg : undefined}
               stroke={c ? c.tankStroke : undefined}
-              className={c ? undefined : 'fill-slate-100 dark:fill-slate-800/80 stroke-slate-500 dark:stroke-slate-400'}
-              strokeWidth="2"
+              className={c ? undefined : 'fill-white dark:fill-slate-900 stroke-slate-500 dark:stroke-slate-400'}
+              strokeWidth="1.8"
             />
             <rect x="3" y="18" width="120" height="45" fill={`url(#${gradId})`} />
             <text
@@ -245,7 +245,7 @@ export const PumpSystemDiagram: React.FC<{
               y="-8"
               textAnchor="middle"
               fill={c ? c.text : undefined}
-              className={c ? 'text-[11px] font-semibold' : 'fill-slate-700 dark:fill-slate-200 text-[11px] font-semibold'}
+              className={c ? 'text-[11px] font-semibold' : 'fill-slate-800 dark:fill-slate-200 text-[11px] font-semibold'}
             >
               Két nước mái: W ≥ {result.vBeMaiChon} m³
             </text>
@@ -313,7 +313,7 @@ export const PumpSystemDiagram: React.FC<{
               x="9"
               y="138"
               fill={c ? c.accent : undefined}
-              className={c ? 'text-[10px] font-mono font-semibold' : 'fill-sky-700 dark:fill-sky-300 text-[10px] font-mono font-semibold'}
+              className={c ? 'text-[10px] font-mono font-semibold' : 'fill-[#1152b8] dark:fill-[#4c96ff] text-[10px] font-mono font-semibold'}
             >
               H={result.hBom.toFixed(1)}m
             </text>
@@ -322,41 +322,41 @@ export const PumpSystemDiagram: React.FC<{
       </div>
 
       {/* Water Demand Proportional Bar */}
-      <div className="pt-2 border-t border-slate-200 dark:border-slate-800">
+      <div className="pt-3 border-t border-[var(--border-hairline)]">
         <div className="flex items-center justify-between text-xs mb-1.5">
-          <span className="font-medium text-slate-600 dark:text-slate-300">Cơ cấu lưu lượng dùng nước ngày</span>
-          <span className="font-mono tabular-nums text-slate-700 dark:text-slate-200 font-semibold">
+          <span className="font-medium text-[var(--ink-secondary)]">Cơ cấu lưu lượng dùng nước ngày</span>
+          <span className="font-mono tabular-nums text-[var(--ink-primary)] font-semibold">
             {result.totalUseDay.toFixed(2)} m³/ngày
           </span>
         </div>
         <div
-          className="h-2.5 w-full rounded-sm overflow-hidden flex bg-slate-100 dark:bg-slate-800"
+          className="h-2 w-full rounded-xs overflow-hidden flex bg-[var(--bg-recessed)]"
           style={pdfMode ? { backgroundColor: '#f1f5f9' } : undefined}
         >
           <div
-            style={{ width: `${shPct}%`, ...(pdfMode ? { backgroundColor: '#0284c7' } : {}) }}
-            className="bg-sky-600 dark:bg-sky-500 transition-all duration-200"
+            style={{ width: `${shPct}%`, ...(pdfMode ? { backgroundColor: '#1152b8' } : {}) }}
+            className="bg-[var(--accent)] transition-all duration-150"
           />
           <div
-            style={{ width: `${treePct}%`, ...(pdfMode ? { backgroundColor: '#10b981' } : {}) }}
-            className="bg-emerald-500 dark:bg-emerald-400 transition-all duration-200"
+            style={{ width: `${treePct}%`, ...(pdfMode ? { backgroundColor: '#0c7a52' } : {}) }}
+            className="bg-[var(--tone-pass)] transition-all duration-150"
           />
           <div
-            style={{ width: `${roadPct}%`, ...(pdfMode ? { backgroundColor: '#f59e0b' } : {}) }}
-            className="bg-amber-500 dark:bg-amber-400 transition-all duration-200"
+            style={{ width: `${roadPct}%`, ...(pdfMode ? { backgroundColor: '#d97706' } : {}) }}
+            className="bg-amber-500 dark:bg-amber-400 transition-all duration-150"
           />
         </div>
-        <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
+        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--ink-muted)] font-mono tabular-nums">
           <span>
-            <strong className="text-sky-700 dark:text-sky-400 font-semibold">Sinh hoạt:</strong> {result.qShNgd.toFixed(2)} m³ ({shPct.toFixed(0)}%)
+            <strong className="text-[var(--accent)] font-semibold">Sinh hoạt:</strong> {result.qShNgd.toFixed(2)} m³ ({shPct.toFixed(0)}%)
           </span>
           <span aria-hidden="true">·</span>
           <span>
-            <strong className="text-emerald-700 dark:text-emerald-400 font-semibold">Tưới cây:</strong> {result.qTuoiDay.toFixed(2)} m³ ({treePct.toFixed(0)}%)
+            <strong className="text-[var(--tone-pass)] font-semibold">Tưới cây:</strong> {result.qTuoiDay.toFixed(2)} m³ ({treePct.toFixed(0)}%)
           </span>
           <span aria-hidden="true">·</span>
           <span>
-            <strong className="text-amber-700 dark:text-amber-400 font-semibold">Rửa đường:</strong> {result.qRuaDay.toFixed(2)} m³ ({roadPct.toFixed(0)}%)
+            <strong className="text-[var(--tone-warn)] font-semibold">Rửa đường:</strong> {result.qRuaDay.toFixed(2)} m³ ({roadPct.toFixed(0)}%)
           </span>
         </div>
       </div>
@@ -405,26 +405,26 @@ const HydraulicGaugePanel: React.FC<{
   const hdOk = hdActual <= hdMax;
 
   return (
-    <div className="flex flex-col justify-center space-y-3.5">
+    <div className="flex flex-col justify-center space-y-4">
       {/* Velocity Gauge */}
       <div>
         <div className="flex items-baseline justify-between text-xs mb-1.5">
-          <span className="font-medium text-slate-600 dark:text-slate-300">Vận tốc dòng chảy (V)</span>
+          <span className="font-medium text-[var(--ink-secondary)]">Vận tốc dòng chảy (V)</span>
           <span
             className={`font-mono tabular-nums font-semibold ${
-              vOk ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400'
+              vOk ? 'text-[var(--tone-pass)]' : 'text-[var(--tone-warn)]'
             }`}
           >
             {velocity.toFixed(2)} m/s ({vOk ? 'ĐẠT' : velocity < vMin ? 'THẤP' : 'CAO'})
           </span>
         </div>
         <div
-          className="relative h-3 w-full rounded-sm bg-slate-200 dark:bg-slate-800 overflow-hidden"
+          className="relative h-2.5 w-full rounded-xs bg-[var(--bg-recessed)] overflow-hidden"
           style={pdfMode ? { backgroundColor: '#e2e8f0' } : undefined}
         >
           {/* Compliant zone */}
           <div
-            className="absolute top-0 bottom-0 bg-emerald-500/25 dark:bg-emerald-400/25 border-x border-emerald-600/60 dark:border-emerald-400/60"
+            className="absolute top-0 bottom-0 bg-emerald-500/20 dark:bg-emerald-400/20 border-x border-[var(--tone-pass)]"
             style={{
               left: `${vMinPct}%`,
               width: `${Math.max(2, vMaxPct - vMinPct)}%`,
@@ -433,8 +433,8 @@ const HydraulicGaugePanel: React.FC<{
           />
           {/* Actual velocity marker */}
           <div
-            className={`absolute top-0 bottom-0 w-1.5 -ml-0.5 transition-all duration-200 ${
-              vOk ? 'bg-emerald-600 dark:bg-emerald-400' : 'bg-rose-600 dark:bg-rose-400'
+            className={`absolute top-0 bottom-0 w-1.5 -ml-0.5 transition-all duration-150 ${
+              vOk ? 'bg-[var(--tone-pass)]' : 'bg-[var(--tone-fail)]'
             }`}
             style={{
               left: `${vPinPct}%`,
@@ -442,7 +442,7 @@ const HydraulicGaugePanel: React.FC<{
             }}
           />
         </div>
-        <div className="flex justify-between text-[11px] font-mono tabular-nums text-slate-500 dark:text-slate-400 mt-1">
+        <div className="flex justify-between text-[11px] font-mono tabular-nums text-[var(--ink-muted)] mt-1">
           <span>0</span>
           <span>V_min: {vMin.toFixed(2)}</span>
           <span>V_max: {vMax.toFixed(2)} m/s</span>
@@ -452,36 +452,36 @@ const HydraulicGaugePanel: React.FC<{
       {/* Load Utilization Bar */}
       <div>
         <div className="flex items-baseline justify-between text-xs mb-1.5">
-          <span className="font-medium text-slate-600 dark:text-slate-300">Mức mang tải ({qLabel} / Q_thoát)</span>
+          <span className="font-medium text-[var(--ink-secondary)]">Mức mang tải ({qLabel} / Q_thoát)</span>
           <span
             className={`font-mono tabular-nums font-semibold ${
-              qOk ? 'text-sky-700 dark:text-sky-400' : 'text-rose-600 dark:text-rose-400'
+              qOk ? 'text-[var(--accent)]' : 'text-[var(--tone-fail)]'
             }`}
           >
             {loadRatio.toFixed(1)}% ({qOk ? 'ĐỦ TẢI' : 'QUÁ TẢI'})
           </span>
         </div>
         <div
-          className="h-2.5 w-full rounded-sm bg-slate-200 dark:bg-slate-800 overflow-hidden"
+          className="h-2.5 w-full rounded-xs bg-[var(--bg-recessed)] overflow-hidden"
           style={pdfMode ? { backgroundColor: '#e2e8f0' } : undefined}
         >
           <div
-            className={`h-full transition-all duration-200 ${
+            className={`h-full transition-all duration-150 ${
               !qOk
-                ? 'bg-rose-600 dark:bg-rose-500'
+                ? 'bg-[var(--tone-fail)]'
                 : loadRatio > 85
                 ? 'bg-amber-500 dark:bg-amber-400'
-                : 'bg-sky-600 dark:bg-sky-500'
+                : 'bg-[var(--accent)]'
             }`}
             style={{
               width: `${loadBarPct}%`,
               ...(pdfMode
-                ? { backgroundColor: !qOk ? '#e11d48' : loadRatio > 85 ? '#f59e0b' : '#0284c7' }
+                ? { backgroundColor: !qOk ? '#e11d48' : loadRatio > 85 ? '#f59e0b' : '#1152b8' }
                 : {}),
             }}
           />
         </div>
-        <div className="flex justify-between text-[11px] font-mono tabular-nums text-slate-500 dark:text-slate-400 mt-1">
+        <div className="flex justify-between text-[11px] font-mono tabular-nums text-[var(--ink-muted)] mt-1">
           <span>
             {qLabel}: {qActual.toFixed(1)} L/s
           </span>
@@ -490,11 +490,11 @@ const HydraulicGaugePanel: React.FC<{
       </div>
 
       {/* Fill / Depth Ratio Summary */}
-      <div className="pt-2 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs">
-        <span className="text-slate-600 dark:text-slate-300">{hdLabel}</span>
+      <div className="pt-2.5 border-t border-[var(--border-hairline)] flex items-center justify-between text-xs">
+        <span className="text-[var(--ink-secondary)]">{hdLabel}</span>
         <span
           className={`font-mono tabular-nums font-semibold ${
-            hdOk ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400'
+            hdOk ? 'text-[var(--tone-pass)]' : 'text-[var(--tone-warn)]'
           }`}
         >
           {hdActual.toFixed(2)}

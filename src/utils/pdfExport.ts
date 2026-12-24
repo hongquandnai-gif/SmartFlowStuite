@@ -104,8 +104,8 @@ export async function exportComprehensivePdf(
 
   for (let p = 1; p <= totalPages; p++) {
     pdf.setPage(p);
-    // Subtle top accent strip
-    pdf.setFillColor(2, 132, 199);
+    // Subtle Prussian cobalt top accent strip
+    pdf.setFillColor(17, 82, 184);
     pdf.rect(0, 0, pageWidth, 2.2, 'F');
 
     // Bottom engineering footer line & text

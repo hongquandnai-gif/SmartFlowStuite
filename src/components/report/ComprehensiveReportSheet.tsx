@@ -61,7 +61,7 @@ const SectionTitleBar: React.FC<{
   <div className="pb-2 border-b border-slate-200 dark:border-slate-800 flex items-start justify-between gap-3">
     <div className="min-w-0">
       <div className="flex items-center gap-2">
-        <span className="font-mono text-[11px] font-bold text-sky-700 dark:text-sky-400 shrink-0">
+        <span className="font-mono text-[11px] font-bold text-[#1152b8] dark:text-[#4c96ff] shrink-0">
           {index}
         </span>
         <span className="text-[13.5px] font-bold text-slate-900 dark:text-slate-100 leading-snug">
@@ -127,7 +127,7 @@ export const ComprehensiveReportSheet: React.FC<ComprehensiveReportSheetProps> =
 
   const wrapperClass = forceLight
     ? 'force-light bg-white text-slate-900 space-y-5'
-    : 'print-surface border border-slate-200 dark:border-slate-800 rounded-lg bg-white dark:bg-slate-900 p-6 sm:p-8 space-y-6';
+    : 'print-surface border border-[var(--border-hairline)] rounded-md bg-[var(--bg-surface)] p-6 sm:p-8 space-y-6';
 
   return (
     <article className={wrapperClass}>
@@ -136,13 +136,13 @@ export const ComprehensiveReportSheet: React.FC<ComprehensiveReportSheetProps> =
           ==================================================================== */}
       <div
         data-pdf-page="1"
-        className="print-break-inside-avoid space-y-4 bg-white dark:bg-slate-900"
+        className="print-break-inside-avoid space-y-4 bg-white dark:bg-[#111722]"
         style={forceLight ? { backgroundColor: '#ffffff' } : undefined}
       >
         {/* Top Engineering Dossier Header */}
         <header className="pb-3 border-b-2 border-slate-900 dark:border-slate-300 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div className="min-w-0">
-            <div className="text-[10.5px] font-bold text-sky-700 dark:text-sky-400 tracking-wide">
+            <div className="text-[10.5px] font-bold text-[#1152b8] dark:text-[#4c96ff] tracking-wide">
               HỒ SƠ THUYẾT MINH TÍNH TOÁN HỆ THỐNG CẤP THOÁT NƯỚC (MEP)
             </div>
             <div className="mt-1 text-xl font-bold text-slate-900 dark:text-slate-100 leading-tight">
@@ -167,7 +167,7 @@ export const ComprehensiveReportSheet: React.FC<ComprehensiveReportSheetProps> =
         <div className="grid grid-cols-2 sm:grid-cols-4 border border-slate-200 dark:border-slate-800 rounded-md divide-y sm:divide-y-0 divide-x divide-slate-200 dark:divide-slate-800 overflow-hidden">
           <div className="px-3 py-2.5 bg-slate-50/70 dark:bg-slate-950/60" style={forceLight ? { backgroundColor: '#f8fafc' } : undefined}>
             <div className="text-[10.5px] text-slate-500">Tổng nhu cầu cấp nước</div>
-            <div className="mt-0.5 text-base font-bold font-mono tabular-nums text-sky-700 dark:text-sky-400">
+            <div className="mt-0.5 text-base font-bold font-mono tabular-nums text-[#1152b8] dark:text-[#4c96ff]">
               {tab1.totalUseDay.toFixed(2)} m³/ngđ
             </div>
             <div className="text-[10px] font-mono text-slate-500">

@@ -2,19 +2,14 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   BookOpen,
   Check,
-  CloudRain,
-  Droplets,
   FileDown,
   FileJson,
   FileSpreadsheet,
-  FileText,
-  Gauge,
   Loader2,
   Menu,
   Moon,
   Sun,
   Upload,
-  Waves,
   X,
 } from 'lucide-react';
 import { ComprehensiveReportSheet } from './components/report/ComprehensiveReportSheet';
@@ -42,49 +37,70 @@ const THEME_STORAGE_KEY = 'mep_water_master_theme';
 
 interface NavItem {
   id: ActiveTabId;
+  index: string;
   shortTitle: string;
   fullTitle: string;
   standard: string;
-  icon: React.FC<{ className?: string }>;
 }
 
 const NAV_ITEMS: NavItem[] = [
   {
     id: 'cap-nuoc',
-    shortTitle: '1. Cấp nước',
+    index: '01',
+    shortTitle: 'Cấp nước & Bơm mái',
     fullTitle: 'Cấp nước & Trạm bơm đẩy mái',
     standard: 'TCVN 4513:1988',
-    icon: Droplets,
   },
   {
     id: 'thoat-mua',
-    shortTitle: '2. Thoát nước mưa',
+    index: '02',
+    shortTitle: 'Thoát nước mưa',
     fullTitle: 'Cường độ mưa & Kiểm toán cống/mương',
     standard: 'TCVN 7957:2023',
-    icon: CloudRain,
   },
   {
     id: 'thoat-thai',
-    shortTitle: '3. Thoát nước thải',
+    index: '03',
+    shortTitle: 'Thoát nước thải',
     fullTitle: 'Kiểm toán ống thoát nước thải uPVC',
     standard: 'TCVN 4474:1987',
-    icon: Waves,
   },
   {
     id: 'be-tu-hoai',
-    shortTitle: '4. Đương lượng & Bể TH',
+    index: '04',
+    shortTitle: 'Đương lượng & Bể TH',
     fullTitle: 'Đương lượng thiết bị & Bể tự hoại 3 ngăn',
     standard: 'TCVN 4513:1988',
-    icon: Gauge,
   },
   {
     id: 'tong-hop',
-    shortTitle: '5. Tổng hợp & Xuất PDF',
+    index: '05',
+    shortTitle: 'Tổng hợp & Xuất hồ sơ',
     fullTitle: 'Hồ sơ thuyết minh, PDF trực quan & CSV',
     standard: '4 Hạng mục',
-    icon: FileText,
   },
 ];
+
+/** Precision hydraulic pipe cross-section monogram (brand mark) */
+const BrandMark: React.FC = () => (
+  <svg
+    width="20"
+    height="20"
+    viewBox="0 0 20 20"
+    fill="none"
+    aria-hidden="true"
+    className="shrink-0 text-[var(--accent)]"
+  >
+    <circle cx="10" cy="10" r="8.25" stroke="currentColor" strokeWidth="1.6" />
+    <path
+      d="M 3.4 11.4 H 16.6 A 6.8 6.8 0 0 1 3.4 11.4 Z"
+      fill="currentColor"
+      fillOpacity="0.2"
+    />
+    <line x1="3.4" y1="11.4" x2="16.6" y2="11.4" stroke="currentColor" strokeWidth="1.4" />
+    <circle cx="10" cy="10" r="1.25" fill="currentColor" />
+  </svg>
+);
 
 export default function App() {
   const [project, setProject] = useState<ProjectState>(() => loadProjectFromStorage());
@@ -108,7 +124,6 @@ export default function App() {
   const sidebarFileInputRef = useRef<HTMLInputElement>(null);
   const pdfStagingRef = useRef<HTMLDivElement>(null);
 
-  // Sync dark mode class on <html>
   useEffect(() => {
     const root = document.documentElement;
     if (darkMode) {
@@ -123,12 +138,21 @@ export default function App() {
     }
   }, [darkMode]);
 
-  // Auto-save project state to localStorage
   useEffect(() => {
     saveProjectToStorage(project);
   }, [project]);
 
-  // Deterministic live calculation across all 4 modules
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setRefDrawerOpen(false);
+        setMobileNavOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
   const results = useMemo(() => calculateAllModules(project), [project]);
 
   const showToast = (message: string, tone: 'info' | 'error' = 'info') => {
@@ -164,7 +188,6 @@ export default function App() {
     if (isExportingPdf) return;
     setIsExportingPdf(true);
 
-    // Allow React to mount the hidden off-screen light-mode staging sheet and settle SVG layout
     await new Promise<void>((resolve) =>
       requestAnimationFrame(() => requestAnimationFrame(() => window.setTimeout(resolve, 120)))
     );
@@ -258,29 +281,31 @@ export default function App() {
   };
 
   const renderSidebarContent = () => (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col h-full bg-[var(--bg-surface)]">
       {/* Brand Wordmark */}
-      <div className="h-14 px-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
-        <span className="font-bold text-[15px] tracking-tight text-slate-900 dark:text-slate-100 whitespace-nowrap">
-          MEP Water Master
-        </span>
+      <div className="h-14 px-5 border-b border-[var(--border-hairline)] flex items-center justify-between shrink-0">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <BrandMark />
+          <span className="font-[var(--font-display)] font-bold text-[15px] tracking-tight text-[var(--ink-primary)] whitespace-nowrap">
+            MEP Water Master
+          </span>
+        </div>
         <button
           type="button"
           onClick={() => setMobileNavOpen(false)}
-          className="lg:hidden p-1.5 rounded-md text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+          className="lg:hidden p-2 -mr-1 rounded text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-hover)] transition-colors cursor-pointer"
           aria-label="Đóng thanh điều hướng"
         >
           <X className="w-4 h-4" />
         </button>
       </div>
 
-      {/* Navigation List */}
-      <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto" aria-label="Phân hệ tính toán">
-        <div className="px-2.5 pb-1.5 text-[11px] font-semibold text-slate-400 dark:text-slate-500">
-          Phân hệ tính toán TCVN
+      {/* Architectural Dossier Index */}
+      <nav className="flex-1 px-3 py-5 space-y-0.5 overflow-y-auto" aria-label="Phân hệ tính toán">
+        <div className="px-2.5 pb-2.5 text-[11px] font-medium text-[var(--ink-muted)]">
+          Danh mục tính toán TCVN
         </div>
         {NAV_ITEMS.map((item) => {
-          const Icon = item.icon;
           const isActive = activeTab === item.id;
           const auditState = getTabAuditState(item.id);
 
@@ -288,28 +313,43 @@ export default function App() {
             <button
               key={item.id}
               type="button"
+              aria-current={isActive ? 'page' : undefined}
               onClick={() => {
                 setActiveTab(item.id);
                 setMobileNavOpen(false);
               }}
-              className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-md text-left transition-colors cursor-pointer ${
+              className={`group relative w-full flex items-start justify-between gap-2 px-3 py-2.5 rounded-md text-left transition-colors duration-150 ease-instrument cursor-pointer ${
                 isActive
-                  ? 'bg-sky-600 text-white'
-                  : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80'
+                  ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
+                  : 'text-[var(--ink-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--ink-primary)]'
               }`}
             >
-              <span className="flex items-center gap-2.5 min-w-0">
-                <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-white' : 'text-slate-400 dark:text-slate-500'}`} />
-                <span className="text-[13px] font-medium truncate">{item.shortTitle}</span>
+              <span className="flex items-baseline gap-2.5 min-w-0">
+                <span
+                  className={`font-mono text-[11px] tabular-nums shrink-0 ${
+                    isActive ? 'font-semibold text-[var(--accent)]' : 'text-[var(--ink-muted)]'
+                  }`}
+                >
+                  {item.index}
+                </span>
+                <span className="min-w-0">
+                  <span
+                    className={`block text-[13px] leading-snug truncate ${
+                      isActive ? 'font-semibold text-[var(--ink-primary)]' : 'font-medium'
+                    }`}
+                  >
+                    {item.shortTitle}
+                  </span>
+                  <span className="block text-[11px] font-mono text-[var(--ink-muted)] mt-0.5 truncate">
+                    {item.standard}
+                  </span>
+                </span>
               </span>
+
               {auditState && (
                 <span
-                  className={`text-[10.5px] font-mono font-semibold shrink-0 ${
-                    isActive
-                      ? 'text-white/90'
-                      : auditState === 'ok'
-                      ? 'text-emerald-600 dark:text-emerald-400'
-                      : 'text-rose-600 dark:text-rose-400'
+                  className={`mt-0.5 text-[10.5px] font-mono font-semibold shrink-0 ${
+                    auditState === 'ok' ? 'text-[var(--tone-pass)]' : 'text-[var(--tone-fail)]'
                   }`}
                 >
                   {auditState === 'ok' ? 'ĐẠT' : 'LỖI'}
@@ -320,36 +360,38 @@ export default function App() {
         })}
       </nav>
 
-      {/* Sidebar Bottom Utilities */}
-      <div className="p-3 border-t border-slate-200 dark:border-slate-800 space-y-1.5 shrink-0">
+      {/* Bottom Engineering Utilities */}
+      <div className="p-3.5 border-t border-[var(--border-hairline)] space-y-2 shrink-0">
         <button
           type="button"
           onClick={() => {
             setRefDrawerOpen(true);
             setMobileNavOpen(false);
           }}
-          className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium rounded-md text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+          className="w-full flex items-center justify-between px-3 py-2 text-[12.5px] font-medium rounded-md text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-hover)] transition-colors duration-150 cursor-pointer"
         >
-          <BookOpen className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" />
-          <span>Bảng tra nhanh TCVN</span>
+          <span className="flex items-center gap-2">
+            <BookOpen className="w-3.5 h-3.5 text-[var(--accent)] shrink-0" />
+            <span>Bảng tra nhanh TCVN</span>
+          </span>
         </button>
 
         <div className="grid grid-cols-2 gap-1.5">
           <button
             type="button"
             onClick={handleExportJson}
-            className="flex items-center justify-center gap-1.5 px-2 py-2 text-xs font-medium rounded-md border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            className="flex items-center justify-center gap-1.5 px-2.5 py-2 text-xs font-medium rounded-md border border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-hover)] transition-colors duration-150 whitespace-nowrap cursor-pointer"
           >
-            <FileJson className="w-3.5 h-3.5" />
-            Lưu JSON
+            <FileJson className="w-3.5 h-3.5 shrink-0" />
+            <span>Lưu JSON</span>
           </button>
           <button
             type="button"
             onClick={() => sidebarFileInputRef.current?.click()}
-            className="flex items-center justify-center gap-1.5 px-2 py-2 text-xs font-medium rounded-md border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            className="flex items-center justify-center gap-1.5 px-2.5 py-2 text-xs font-medium rounded-md border border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-hover)] transition-colors duration-150 whitespace-nowrap cursor-pointer"
           >
-            <Upload className="w-3.5 h-3.5" />
-            Mở JSON
+            <Upload className="w-3.5 h-3.5 shrink-0" />
+            <span>Mở JSON</span>
           </button>
           <input
             ref={sidebarFileInputRef}
@@ -363,22 +405,28 @@ export default function App() {
         <button
           type="button"
           onClick={() => setDarkMode((prev) => !prev)}
-          className="w-full flex items-center justify-between px-3 py-2 text-xs font-medium rounded-md border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+          className="w-full flex items-center justify-between px-3 py-2 text-xs font-medium rounded-md border border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-hover)] transition-colors duration-150 cursor-pointer"
         >
           <span className="flex items-center gap-2">
-            {darkMode ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5 text-slate-500" />}
-            <span>{darkMode ? 'Chế độ Sáng' : 'Chế độ Tối'}</span>
+            {darkMode ? (
+              <Sun className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+            ) : (
+              <Moon className="w-3.5 h-3.5 text-[var(--ink-muted)] shrink-0" />
+            )}
+            <span>{darkMode ? 'Giao diện Sáng' : 'Giao diện Tối'}</span>
           </span>
-          <span className="font-mono text-[10.5px] text-slate-400">{darkMode ? 'DARK' : 'LIGHT'}</span>
+          <span className="font-mono text-[10.5px] text-[var(--ink-muted)]">
+            {darkMode ? 'Tối' : 'Sáng'}
+          </span>
         </button>
       </div>
     </div>
   );
 
   return (
-    <div className="min-h-screen flex bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
-      {/* DESKTOP SIDEBAR */}
-      <aside className="no-print hidden lg:flex lg:flex-col w-64 shrink-0 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 sticky top-0 h-screen">
+    <div className="min-h-screen flex bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
+      {/* DESKTOP SIDEBAR RAIL */}
+      <aside className="no-print hidden lg:flex lg:flex-col w-64 shrink-0 border-r border-[var(--border-hairline)] sticky top-0 h-screen">
         {renderSidebarContent()}
       </aside>
 
@@ -386,73 +434,73 @@ export default function App() {
       {mobileNavOpen && (
         <div className="no-print fixed inset-0 z-50 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-slate-950/50"
+            className="fixed inset-0 bg-slate-950/55 transition-opacity"
             onClick={() => setMobileNavOpen(false)}
             aria-hidden="true"
           />
-          <aside className="relative z-10 w-64 max-w-[82vw] bg-white dark:bg-slate-900 h-full border-r border-slate-200 dark:border-slate-800">
+          <aside className="relative z-10 w-68 max-w-[84vw] h-full border-r border-[var(--border-hairline)]">
             {renderSidebarContent()}
           </aside>
         </div>
       )}
 
-      {/* MAIN CONTENT VIEWPORT */}
+      {/* MAIN WORKSPACE COLUMN */}
       <div className="flex-1 min-w-0 flex flex-col">
-        {/* TOP HEADER BAR — CLEAN BREADCRUMB + PRIMARY ACTIONS */}
-        <header className="no-print h-14 px-4 sm:px-6 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between gap-4 sticky top-0 z-30">
+        {/* TOP HEADER BAR — CONTEXTUAL BREADCRUMB + PRIMARY ACTIONS */}
+        <header className="no-print h-14 px-4 sm:px-6 border-b border-[var(--border-hairline)] bg-[var(--bg-surface)] flex items-center justify-between gap-4 sticky top-0 z-30">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileNavOpen(true)}
-              className="lg:hidden p-1.5 -ml-1 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
-              aria-label="Mở menu"
+              className="lg:hidden p-2 -ml-1.5 rounded-md text-[var(--ink-secondary)] hover:bg-[var(--bg-hover)] cursor-pointer"
+              aria-label="Mở menu điều hướng"
             >
               <Menu className="w-5 h-5" />
             </button>
 
-            <div className="flex items-center gap-2 text-sm min-w-0">
-              <span className="hidden sm:inline text-slate-500 dark:text-slate-400 truncate max-w-[220px]">
+            <div className="flex items-center gap-2 text-[13.5px] min-w-0">
+              <span className="hidden sm:inline text-[var(--ink-muted)] truncate max-w-[230px]">
                 {project.metadata.projectName}
               </span>
-              <span className="hidden sm:inline text-slate-300 dark:text-slate-700" aria-hidden="true">
+              <span className="hidden sm:inline text-[var(--border-strong)]" aria-hidden="true">
                 /
               </span>
-              <h1 className="font-semibold text-slate-900 dark:text-slate-100 truncate">
+              <h1 className="font-semibold text-[var(--ink-primary)] truncate">
                 {activeNav.fullTitle}
               </h1>
-              <span className="hidden md:inline text-xs font-mono text-slate-400 dark:text-slate-500 whitespace-nowrap">
+              <span className="hidden md:inline text-xs font-mono text-[var(--ink-muted)] whitespace-nowrap shrink-0">
                 · {activeNav.standard}
               </span>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-2.5 shrink-0">
             <button
               type="button"
               onClick={handleExportAllCsv}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-hover)] transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <FileSpreadsheet className="w-3.5 h-3.5" />
-              Xuất CSV
+              <FileSpreadsheet className="w-3.5 h-3.5 shrink-0" />
+              <span>Xuất CSV</span>
             </button>
             <button
               type="button"
               disabled={isExportingPdf}
               onClick={handleExportPdf}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-md bg-sky-600 hover:bg-sky-700 disabled:opacity-60 text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-md bg-[var(--accent)] hover:bg-[var(--accent-hover)] disabled:opacity-60 text-white transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer"
             >
               {isExportingPdf ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
               ) : (
-                <FileDown className="w-3.5 h-3.5" />
+                <FileDown className="w-3.5 h-3.5 shrink-0" />
               )}
-              {isExportingPdf ? 'Đang xuất PDF...' : 'Xuất PDF Tổng hợp'}
+              <span>{isExportingPdf ? 'Đang xuất PDF...' : 'Xuất PDF Tổng hợp'}</span>
             </button>
           </div>
         </header>
 
         {/* WORKSPACE BODY */}
-        <main className="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto">
+        <main className="flex-1 px-4 py-5 sm:px-6 sm:py-6 max-w-[1440px] w-full mx-auto">
           {activeTab === 'cap-nuoc' && (
             <Tab1WaterSupply
               input={project.tab1}
@@ -552,10 +600,10 @@ export default function App() {
         <div
           role="status"
           aria-live="polite"
-          className={`no-print fixed bottom-5 right-5 z-50 max-w-sm px-4 py-2.5 rounded-lg border text-xs font-medium flex items-center gap-2 shadow-lg transition-all ${
+          className={`no-print fixed bottom-5 right-5 z-50 max-w-sm px-4 py-2.5 rounded-md border text-xs font-medium flex items-center gap-2 shadow-sm transition-opacity duration-150 ${
             toast.tone === 'error'
-              ? 'bg-rose-600 text-white border-rose-700'
-              : 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 border-slate-800 dark:border-slate-200'
+              ? 'bg-[var(--tone-fail)] text-white border-transparent'
+              : 'bg-[var(--ink-primary)] text-[var(--bg-surface)] border-[var(--border-strong)]'
           }`}
         >
           <Check className="w-3.5 h-3.5 shrink-0" />

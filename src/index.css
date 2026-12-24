@@ -2,29 +2,153 @@
 @custom-variant dark (&:where(.dark, .dark *):not(.force-light, .force-light *));
 
 @theme {
-  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-display: "Manrope", system-ui, -apple-system, sans-serif;
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root {
+  /* 60% Neutral Mineral Drafting Canvas */
+  --bg-canvas: #f5f6f8;
+  /* 30% Instrument Surfaces & Structural Hairlines */
+  --bg-surface: #ffffff;
+  --bg-recessed: #eef1f5;
+  --bg-stage: #fafbfc;
+  --bg-hover: #f1f4f8;
+  --border-hairline: #dfe4ec;
+  --border-strong: #c6cfdc;
+  --ink-primary: #0e1726;
+  --ink-secondary: #425066;
+  --ink-muted: #68778d;
+  /* 10% Prussian Blueprint Cobalt Accent */
+  --accent: #1152b8;
+  --accent-hover: #0d4194;
+  --accent-soft: #eaf2ff;
+  --accent-border: #bfd6fb;
+  /* Calibrated Semantic Instrumentation Tones */
+  --tone-pass: #0c7a52;
+  --tone-pass-bg: #ecf9f3;
+  --tone-warn: #b45309;
+  --tone-warn-bg: #fef7eb;
+  --tone-warn-border: #f5d08a;
+  --tone-fail: #c81e3a;
+  --tone-fail-bg: #fef2f4;
+  --tone-fail-border: #f8b4c0;
+  /* Drafting Plate Micro-Grid */
+  --grid-dot: rgba(17, 82, 184, 0.11);
+}
+
+.dark {
+  --bg-canvas: #0a0e14;
+  --bg-surface: #111722;
+  --bg-recessed: #0d121b;
+  --bg-stage: #0d131d;
+  --bg-hover: #182130;
+  --border-hairline: #1e293b;
+  --border-strong: #2d3c52;
+  --ink-primary: #f1f5f9;
+  --ink-secondary: #b4c2d6;
+  --ink-muted: #7f91aa;
+  --accent: #4c96ff;
+  --accent-hover: #70acff;
+  --accent-soft: rgba(76, 150, 255, 0.14);
+  --accent-border: rgba(76, 150, 255, 0.34);
+  --tone-pass: #34d399;
+  --tone-pass-bg: rgba(16, 185, 129, 0.12);
+  --tone-warn: #fbbf24;
+  --tone-warn-bg: rgba(245, 158, 11, 0.12);
+  --tone-warn-border: rgba(245, 158, 11, 0.32);
+  --tone-fail: #fb7185;
+  --tone-fail-bg: rgba(244, 63, 94, 0.12);
+  --tone-fail-border: rgba(244, 63, 94, 0.35);
+  --grid-dot: rgba(148, 163, 184, 0.11);
+}
+
+.force-light {
+  --bg-canvas: #ffffff;
+  --bg-surface: #ffffff;
+  --bg-recessed: #f4f6f9;
+  --bg-stage: #f8fafc;
+  --bg-hover: #f1f5f9;
+  --border-hairline: #dbe2eb;
+  --border-strong: #cbd5e1;
+  --ink-primary: #0f172a;
+  --ink-secondary: #334155;
+  --ink-muted: #64748b;
+  --accent: #1152b8;
+  --accent-hover: #0d4194;
+  --accent-soft: #eaf2ff;
+  --accent-border: #bfd6fb;
+  --tone-pass: #047857;
+  --tone-warn: #b45309;
+  --tone-fail: #e11d48;
+  --grid-dot: rgba(17, 82, 184, 0.08);
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
   }
 
   h1, h2, h3, h4 {
     font-family: var(--font-display);
     text-wrap: balance;
+    letter-spacing: -0.018em;
   }
 
   .dark body {
     letter-spacing: 0.008em;
   }
+
+  /* Consistent accessible focus ring */
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  /* Strip native number input spinner clutter for CAD numeric fields */
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type="number"] {
+    -moz-appearance: textfield;
+  }
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Architectural Drafting Plate Micro-Grid */
+.bg-drafting-plate {
+  background-color: var(--bg-stage);
+  background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+/* Smooth easing for interactive controls */
+.ease-instrument {
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* Custom slim scrollbars for engineering panels */
@@ -38,12 +162,12 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background-color: rgba(100, 116, 139, 0.28);
+  background-color: rgba(104, 119, 141, 0.28);
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(100, 116, 139, 0.48);
+  background-color: rgba(104, 119, 141, 0.5);
 }
 
 /* Dedicated A4 Print / PDF Technical Report Rules */

@@ -1,10 +1,12 @@
-import React from 'react';
-import { AlertCircle } from 'lucide-react';
+import React, { useId } from 'react';
+import { AlertCircle, ChevronDown } from 'lucide-react';
 import { BUILDING_PRESETS } from '../../data/standards';
 import { Tab1Input, Tab1Result } from '../../types/mep';
 import { PumpSystemDiagram } from '../diagrams/HydraulicDiagrams';
 import {
   AdvisorBanner,
+  ChapterHeader,
+  DrawingPlate,
   KpiStrip,
   NumberInputRow,
   ReportTableRow,
@@ -32,6 +34,7 @@ export const Tab1WaterSupply: React.FC<Tab1Props> = ({
   onDownloadCsv,
   onNotify,
 }) => {
+  const buildingSelectId = useId();
   const preset = result.preset;
   const [r1, r2, r3] = preset.roles;
 
@@ -149,32 +152,40 @@ export const Tab1WaterSupply: React.FC<Tab1Props> = ({
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      {/* LEFT COLUMN — PARAMETER INPUTS */}
-      <div className="lg:col-span-5 xl:col-span-4 space-y-5">
-        <section className="border border-slate-200 dark:border-slate-800 rounded-lg bg-white dark:bg-slate-900 p-4">
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100 mb-3">
-            1. Nhu cầu dùng nước (TCVN 4513:1988)
-          </h2>
+      {/* LEFT PARAMETER INSPECTOR — SINGLE COHESIVE LEDGER */}
+      <div className="lg:col-span-5 xl:col-span-4 border border-[var(--border-hairline)] rounded-md bg-[var(--bg-surface)] divide-y divide-[var(--border-hairline)]">
+        <section className="p-4 sm:p-5">
+          <ChapterHeader index="01." title="Nhu cầu dùng nước (TCVN 4513:1988)" />
 
-          <div className="mb-3">
-            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
+          <div className="mb-3.5">
+            <label
+              htmlFor={buildingSelectId}
+              className="block text-xs font-medium text-[var(--ink-muted)] mb-1.5"
+            >
               Loại hình công trình (Bảng 1 &amp; 2)
             </label>
-            <select
-              value={input.buildingType}
-              onChange={(e) => handleBuildingChange(e.target.value)}
-              className="w-full px-3 py-2 text-[13px] rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500"
-            >
-              {BUILDING_PRESETS.map((b) => (
-                <option key={b.id} value={b.id}>
-                  {b.label}
-                </option>
-              ))}
-            </select>
+            <div className="relative">
+              <select
+                id={buildingSelectId}
+                value={input.buildingType}
+                onChange={(e) => handleBuildingChange(e.target.value)}
+                className="w-full appearance-none pl-3 pr-9 py-2 text-[13px] rounded-md border border-[var(--border-strong)] bg-[var(--bg-stage)] text-[var(--ink-primary)] focus:bg-[var(--bg-surface)] focus:border-[var(--accent)] transition-colors duration-150 cursor-pointer"
+              >
+                {BUILDING_PRESETS.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.label}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown
+                className="w-4 h-4 text-[var(--ink-muted)] absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                aria-hidden="true"
+              />
+            </div>
           </div>
 
-          <div className="divide-y divide-slate-100 dark:divide-slate-800/70">
-            <div className="py-1">
+          <div className="divide-y divide-[var(--border-hairline)]">
+            <div className="py-1.5">
               <NumberInputRow
                 label={`SL ${r1.roleName}`}
                 value={input.n1}
@@ -191,7 +202,7 @@ export const Tab1WaterSupply: React.FC<Tab1Props> = ({
               />
             </div>
 
-            <div className="py-1">
+            <div className="py-1.5">
               <NumberInputRow
                 label={`SL ${r2.roleName}`}
                 value={input.n2}
@@ -208,7 +219,7 @@ export const Tab1WaterSupply: React.FC<Tab1Props> = ({
               />
             </div>
 
-            <div className="py-1">
+            <div className="py-1.5">
               <NumberInputRow
                 label={`SL ${r3.roleName}`}
                 value={input.n3}
@@ -269,11 +280,9 @@ export const Tab1WaterSupply: React.FC<Tab1Props> = ({
           </div>
         </section>
 
-        <section className="border border-slate-200 dark:border-slate-800 rounded-lg bg-white dark:bg-slate-900 p-4">
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100 mb-3">
-            2. Bể chứa &amp; Trạm bơm đẩy mái
-          </h2>
-          <div className="divide-y divide-slate-100 dark:divide-slate-800/70">
+        <section className="p-4 sm:p-5">
+          <ChapterHeader index="02." title="Bể chứa & Trạm bơm đẩy mái" />
+          <div className="divide-y divide-[var(--border-hairline)]">
             <div className="pb-2">
               <NumberInputRow
                 label="Dung tích dự trữ PCCC (W_cc)"
@@ -337,18 +346,18 @@ export const Tab1WaterSupply: React.FC<Tab1Props> = ({
                 onChange={(v) => update('dOng', v)}
               />
 
-              {/* Quick DN buttons */}
-              <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                <span className="text-[11px] text-slate-400 mr-1">Chọn nhanh:</span>
+              {/* Quick DN Selector */}
+              <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                <span className="text-[11px] text-[var(--ink-muted)] mr-1">Cỡ chuẩn:</span>
                 {QUICK_SUPPLY_DNS.map((dn) => (
                   <button
                     key={dn}
                     type="button"
                     onClick={() => update('dOng', dn)}
-                    className={`px-2 py-1 text-[11px] font-mono rounded border transition-colors cursor-pointer ${
+                    className={`px-2.5 py-1 text-[11px] font-mono font-medium rounded border transition-colors duration-150 cursor-pointer ${
                       Math.round(input.dOng) === dn
-                        ? 'bg-sky-600 text-white border-sky-600'
-                        : 'bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-sky-400'
+                        ? 'bg-[var(--accent)] text-white border-[var(--accent)]'
+                        : 'bg-[var(--bg-stage)] text-[var(--ink-secondary)] border-[var(--border-hairline)] hover:border-[var(--accent)] hover:text-[var(--ink-primary)]'
                     }`}
                   >
                     DN{dn}
@@ -360,11 +369,14 @@ export const Tab1WaterSupply: React.FC<Tab1Props> = ({
         </section>
       </div>
 
-      {/* RIGHT COLUMN — KPI, VISUALIZATION, ADVISOR, REPORT */}
+      {/* RIGHT COLUMN — TELEMETRY, ADVISOR, CAD PLATE, LEDGER */}
       <div className="lg:col-span-7 xl:col-span-8 space-y-5">
         {!result.valid && (
-          <div className="border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/30 rounded-lg px-4 py-3 flex items-center gap-2.5 text-sm text-rose-800 dark:text-rose-200">
-            <AlertCircle className="w-4 h-4 shrink-0" />
+          <div
+            role="alert"
+            className="border border-[var(--tone-fail-border)] bg-[var(--tone-fail-bg)] rounded-md px-4 py-3 flex items-center gap-2.5 text-sm text-[var(--tone-fail)]"
+          >
+            <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>{result.error}</span>
           </div>
         )}
@@ -374,23 +386,27 @@ export const Tab1WaterSupply: React.FC<Tab1Props> = ({
             {
               label: 'Tổng Q dùng nước',
               value: result.valid ? result.totalUseDay.toFixed(2) : '—',
-              unit: `m³/ngđ (Q_sh: ${result.qShNgd.toFixed(2)})`,
+              valueUnit: result.valid ? 'm³/ngđ' : undefined,
+              unit: `Q_sh ${result.qShNgd.toFixed(2)} m³/ngđ`,
               tone: 'primary',
             },
             {
               label: 'Bể nước ngầm chọn',
               value: result.valid ? `≥ ${result.wBeNgamChon}` : '—',
-              unit: `m³ (W_đh ${result.wDh.toFixed(1)} + PCCC ${result.wCc})`,
+              valueUnit: result.valid ? 'm³' : undefined,
+              unit: `W_đh ${result.wDh.toFixed(1)} + PCCC ${result.wCc}`,
               tone: 'pass',
             },
             {
               label: 'Két nước mái chọn',
               value: result.valid ? `≥ ${result.vBeMaiChon}` : '—',
-              unit: `m³ (tính toán ${result.vKet.toFixed(2)} m³)`,
+              valueUnit: result.valid ? 'm³' : undefined,
+              unit: `Tính toán ${result.vKet.toFixed(2)} m³`,
             },
             {
               label: 'Bơm cấp (1CT + 1DP)',
-              value: result.valid ? `${result.qBomChon} m³/h` : '—',
+              value: result.valid ? `${result.qBomChon}` : '—',
+              valueUnit: result.valid ? 'm³/h' : undefined,
               unit: result.valid ? `Cột áp H ≥ ${result.hBomChon} m` : '—',
               tone: 'warn',
             },
@@ -410,17 +426,13 @@ export const Tab1WaterSupply: React.FC<Tab1Props> = ({
         )}
 
         {result.valid && (
-          <section className="border border-slate-200 dark:border-slate-800 rounded-lg bg-white dark:bg-slate-900 p-4">
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                Sơ đồ nguyên lý Bể chứa &amp; Trạm bơm đẩy mái
-              </h3>
-              <span className="text-xs font-mono text-slate-500 dark:text-slate-400">
-                Đồng bộ tự động: {Math.round(result.nTotal)} người · {result.qShNgd.toFixed(2)} m³/ngđ
-              </span>
-            </div>
+          <DrawingPlate
+            plateCode="BV-01"
+            title="Sơ đồ nguyên lý Bể chứa & Trạm bơm đẩy mái"
+            meta={`Đồng bộ tự động: ${Math.round(result.nTotal)} người · ${result.qShNgd.toFixed(2)} m³/ngđ`}
+          >
             <PumpSystemDiagram input={input} result={result} />
-          </section>
+          </DrawingPlate>
         )}
 
         <ReportViewer

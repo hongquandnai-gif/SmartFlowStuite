@@ -3,7 +3,14 @@ import { AlertCircle, Link2, Minus, Plus, RefreshCw } from 'lucide-react';
 import { SANITARY_FIXTURES } from '../../data/standards';
 import { FixtureBuildingCategory, SyncSettings, Tab4Input, Tab4Result } from '../../types/mep';
 import { SepticTankDiagram } from '../diagrams/HydraulicDiagrams';
-import { KpiStrip, NumberInputRow, ReportTableRow, ReportViewer } from '../shared/CommonUI';
+import {
+  ChapterHeader,
+  DrawingPlate,
+  KpiStrip,
+  NumberInputRow,
+  ReportTableRow,
+  ReportViewer,
+} from '../shared/CommonUI';
 
 interface Tab4Props {
   input: Tab4Input;
@@ -119,26 +126,29 @@ export const Tab4FixturesSeptic: React.FC<Tab4Props> = ({
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      {/* LEFT COLUMN — FIXTURES & SEPTIC INPUTS */}
-      <div className="lg:col-span-5 xl:col-span-4 space-y-5">
-        <section className="border border-slate-200 dark:border-slate-800 rounded-lg bg-white dark:bg-slate-900 p-4">
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-              1. Thiết bị &amp; Đương lượng (TCVN 4513)
-            </h2>
-            <span className="text-xs font-mono tabular-nums text-sky-700 dark:text-sky-400 font-semibold">
-              N = {result.totalN.toFixed(2)}
-            </span>
-          </div>
+      {/* LEFT PARAMETER INSPECTOR — SINGLE COHESIVE LEDGER */}
+      <div className="lg:col-span-5 xl:col-span-4 border border-[var(--border-hairline)] rounded-md bg-[var(--bg-surface)] divide-y divide-[var(--border-hairline)]">
+        <section className="p-4 sm:p-5">
+          <ChapterHeader
+            index="01."
+            title="Thiết bị & Đương lượng (TCVN 4513)"
+            rightSlot={
+              <span className="text-xs font-mono tabular-nums text-[var(--accent)] font-semibold">
+                N = {result.totalN.toFixed(2)}
+              </span>
+            }
+          />
 
-          <div className="divide-y divide-slate-100 dark:divide-slate-800/70 mb-3">
+          <div className="divide-y divide-[var(--border-hairline)] mb-3.5">
             {SANITARY_FIXTURES.map((f) => {
               const qty = input.fixtures[f.id] ?? 0;
               return (
-                <div key={f.id} className="py-1.5 flex items-center justify-between gap-2">
+                <div key={f.id} className="py-2 flex items-center justify-between gap-2">
                   <div className="min-w-0">
-                    <div className="text-[12.5px] text-slate-800 dark:text-slate-200 truncate">{f.shortName}</div>
-                    <div className="text-[11px] font-mono text-slate-400 dark:text-slate-500">
+                    <div className="text-[12.5px] font-medium text-[var(--ink-primary)] truncate">
+                      {f.shortName}
+                    </div>
+                    <div className="text-[11px] font-mono text-[var(--ink-muted)]">
                       N_i = {f.equivalent.toFixed(2)}
                     </div>
                   </div>
@@ -146,25 +156,26 @@ export const Tab4FixturesSeptic: React.FC<Tab4Props> = ({
                     <button
                       type="button"
                       onClick={() => updateFixture(f.id, qty - 1)}
-                      className="w-7 h-7 flex items-center justify-center rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                      className="w-8 h-8 flex items-center justify-center rounded border border-[var(--border-hairline)] bg-[var(--bg-stage)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-hover)] transition-colors cursor-pointer"
                       aria-label={`Giảm ${f.shortName}`}
                     >
-                      <Minus className="w-3 h-3" />
+                      <Minus className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
                     <input
                       type="number"
                       min={0}
                       value={qty}
+                      aria-label={`Số lượng ${f.shortName}`}
                       onChange={(e) => updateFixture(f.id, parseInt(e.target.value, 10) || 0)}
-                      className="w-14 px-1.5 py-1 text-center font-mono text-xs tabular-nums rounded border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100"
+                      className="w-14 h-8 px-1.5 text-center font-mono text-xs tabular-nums rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--ink-primary)]"
                     />
                     <button
                       type="button"
                       onClick={() => updateFixture(f.id, qty + 1)}
-                      className="w-7 h-7 flex items-center justify-center rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                      className="w-8 h-8 flex items-center justify-center rounded border border-[var(--border-hairline)] bg-[var(--bg-stage)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-hover)] transition-colors cursor-pointer"
                       aria-label={`Tăng ${f.shortName}`}
                     >
-                      <Plus className="w-3 h-3" />
+                      <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
                   </div>
                 </div>
@@ -172,18 +183,18 @@ export const Tab4FixturesSeptic: React.FC<Tab4Props> = ({
             })}
           </div>
 
-          <div className="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2">
-            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400">
+          <div className="pt-3 border-t border-[var(--border-hairline)] space-y-2">
+            <span className="block text-xs font-medium text-[var(--ink-muted)]">
               Phân loại công trình (Điều 6.7 — TCVN 4513)
-            </label>
-            <div className="flex items-center gap-1 p-1 rounded-md bg-slate-100 dark:bg-slate-800">
+            </span>
+            <div className="flex items-center gap-0.5 p-0.5 rounded-md bg-[var(--bg-recessed)] border border-[var(--border-hairline)]">
               <button
                 type="button"
                 onClick={() => handleCategoryChange('6.7b')}
-                className={`flex-1 py-1.5 text-[11.5px] font-medium rounded transition-colors cursor-pointer ${
+                className={`flex-1 py-1.5 text-[11.5px] font-medium rounded transition-colors duration-150 whitespace-nowrap cursor-pointer ${
                   input.buildingCategory === '6.7b'
-                    ? 'bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 shadow-xs'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                    ? 'bg-[var(--bg-surface)] text-[var(--ink-primary)] shadow-2xs'
+                    : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
                 }`}
               >
                 Trường học / BV (6.7b)
@@ -191,10 +202,10 @@ export const Tab4FixturesSeptic: React.FC<Tab4Props> = ({
               <button
                 type="button"
                 onClick={() => handleCategoryChange('6.7a')}
-                className={`flex-1 py-1.5 text-[11.5px] font-medium rounded transition-colors cursor-pointer ${
+                className={`flex-1 py-1.5 text-[11.5px] font-medium rounded transition-colors duration-150 whitespace-nowrap cursor-pointer ${
                   input.buildingCategory === '6.7a'
-                    ? 'bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 shadow-xs'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                    ? 'bg-[var(--bg-surface)] text-[var(--ink-primary)] shadow-2xs'
+                    : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
                 }`}
               >
                 Nhà ở / VP (6.7a)
@@ -207,31 +218,34 @@ export const Tab4FixturesSeptic: React.FC<Tab4Props> = ({
           </div>
         </section>
 
-        <section className="border border-slate-200 dark:border-slate-800 rounded-lg bg-white dark:bg-slate-900 p-4 space-y-2">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-              2. Bể tự hoại 3 ngăn (TCVN)
-            </h2>
-            <button
-              type="button"
-              onClick={onManualSync}
-              className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium rounded border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
-            >
-              <RefreshCw className="w-3 h-3" />
-              Nhận Tab 1
-            </button>
-          </div>
+        <section className="p-4 sm:p-5 space-y-2.5">
+          <ChapterHeader
+            index="02."
+            title="Bể tự hoại 3 ngăn (TCVN)"
+            rightSlot={
+              <button
+                type="button"
+                onClick={onManualSync}
+                className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium rounded border border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-hover)] transition-colors cursor-pointer"
+              >
+                <RefreshCw className="w-3 h-3" aria-hidden="true" />
+                <span>Nhận Tab 1</span>
+              </button>
+            }
+          />
 
-          <label className="flex items-center justify-between gap-2 py-1.5 px-2.5 rounded bg-sky-50/60 dark:bg-sky-950/25 border border-sky-200/70 dark:border-sky-900/60 text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
-            <span className="flex items-center gap-1.5">
-              <Link2 className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
-              Đồng bộ Tab 1 ({Math.round(tab1NTotal)} ng · {tab1QTcAvg.toFixed(1)} L)
+          <label className="flex items-center justify-between gap-2 py-2 px-3 rounded-md bg-[var(--accent-soft)] border border-[var(--accent-border)] text-xs text-[var(--ink-secondary)] cursor-pointer">
+            <span className="flex items-center gap-1.5 min-w-0 truncate">
+              <Link2 className="w-3.5 h-3.5 text-[var(--accent)] shrink-0" aria-hidden="true" />
+              <span className="truncate">
+                Đồng bộ Tab 1 ({Math.round(tab1NTotal)} ng · {tab1QTcAvg.toFixed(1)} L)
+              </span>
             </span>
             <input
               type="checkbox"
               checked={sync.autoSyncTab1ToTab4}
               onChange={(e) => onSyncChange({ ...sync, autoSyncTab1ToTab4: e.target.checked })}
-              className="accent-sky-600 rounded"
+              className="accent-[var(--accent)] rounded shrink-0"
             />
           </label>
 
@@ -261,11 +275,14 @@ export const Tab4FixturesSeptic: React.FC<Tab4Props> = ({
         </section>
       </div>
 
-      {/* RIGHT COLUMN — KPI, SEPTIC DIAGRAM, REPORT */}
+      {/* RIGHT COLUMN — TELEMETRY, CAD PLATE, LEDGER */}
       <div className="lg:col-span-7 xl:col-span-8 space-y-5">
         {!result.valid && (
-          <div className="border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/30 rounded-lg px-4 py-3 flex items-center gap-2.5 text-sm text-rose-800 dark:text-rose-200">
-            <AlertCircle className="w-4 h-4 shrink-0" />
+          <div
+            role="alert"
+            className="border border-[var(--tone-fail-border)] bg-[var(--tone-fail-bg)] rounded-md px-4 py-3 flex items-center gap-2.5 text-sm text-[var(--tone-fail)]"
+          >
+            <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>{result.error}</span>
           </div>
         )}
@@ -275,13 +292,15 @@ export const Tab4FixturesSeptic: React.FC<Tab4Props> = ({
             {
               label: 'Tổng đương lượng (N)',
               value: result.valid ? result.totalN.toFixed(2) : '—',
+              valueUnit: result.valid ? 'ĐL' : undefined,
               unit: 'Đơn vị đương lượng',
               tone: 'primary',
             },
             {
               label: 'Lưu lượng đỉnh (q_c)',
               value: result.valid ? result.qLs.toFixed(2) : '—',
-              unit: `L/s (${result.qM3h.toFixed(2)} m³/h)`,
+              valueUnit: result.valid ? 'L/s' : undefined,
+              unit: `${result.qM3h.toFixed(2)} m³/h`,
               tone: 'pass',
             },
             {
@@ -291,7 +310,8 @@ export const Tab4FixturesSeptic: React.FC<Tab4Props> = ({
             },
             {
               label: 'Bể tự hoại 3 ngăn',
-              value: result.valid ? `≥ ${result.wChon} m³` : '—',
+              value: result.valid ? `≥ ${result.wChon}` : '—',
+              valueUnit: result.valid ? 'm³' : undefined,
               unit: `V_ướt ${result.wUot.toFixed(2)} m³ (+20% khí)`,
               tone: 'warn',
             },
@@ -299,17 +319,13 @@ export const Tab4FixturesSeptic: React.FC<Tab4Props> = ({
         />
 
         {result.valid && (
-          <section className="border border-slate-200 dark:border-slate-800 rounded-lg bg-white dark:bg-slate-900 p-4">
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                Mặt cắt dọc cấu tạo Bể tự hoại 3 ngăn
-              </h3>
-              <span className="text-xs font-mono text-slate-500 dark:text-slate-400">
-                Tỷ lệ ngăn 50% / 25% / 25% · Lưu không 20%
-              </span>
-            </div>
+          <DrawingPlate
+            plateCode="BV-04"
+            title="Mặt cắt dọc cấu tạo Bể tự hoại 3 ngăn"
+            meta="Tỷ lệ ngăn 50% / 25% / 25% · Lưu không 20%"
+          >
             <SepticTankDiagram result={result} />
-          </section>
+          </DrawingPlate>
         )}
 
         <ReportViewer
